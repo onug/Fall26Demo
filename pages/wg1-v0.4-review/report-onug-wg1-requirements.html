@@ -1,0 +1,367 @@
+<meta charset="UTF-8">
+<title>WG1 Requirements — One Control Plane, Every Domain (Draft v0.4 edition)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap');
+
+  :root {
+    color-scheme: light;
+    --onug-white: #FFFFFF;
+    --onug-bg-alt: #F4F4F4;
+    --onug-border: #E8E8E8;
+    --onug-border-strong: #DADBDD;
+    --onug-text-muted: #585858;
+    --onug-text-secondary: #2C2C2C;
+    --onug-text: #000000;
+    --onug-navy: #0F1D2A;
+    --onug-ink: #141414;
+    --onug-on-dark: #FFFFFF;
+    --onug-on-dark-muted: #9B9B9B;
+    --onug-green: #8FC73E;
+    --onug-green-dark: #70A228;
+    --onug-orange: #F58220;
+    --onug-orange-dark: #DB7015;
+    --font-body: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--onug-white);
+    color: var(--onug-text-secondary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .report {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 72px 28px 120px;
+  }
+
+  a { color: var(--onug-green-dark); transition: color 0.2s linear; }
+  a:hover { color: var(--onug-green); }
+  a:focus-visible { outline: 2px solid var(--onug-orange); outline-offset: 3px; }
+  code, .mono { font-family: var(--font-mono); }
+  .wiki-ref { font-family: var(--font-mono); font-size: 0.92em; color: var(--onug-text-muted); }
+
+  /* ---------- masthead ---------- */
+
+  .rpt-mast { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 20px; border-bottom: 2px solid var(--onug-green); margin-bottom: 40px; }
+  .rpt-mast svg { flex: none; display: block; }
+  .rpt-mast .kind { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--onug-text-muted); text-align: right; line-height: 1.5; }
+
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--onug-green-dark); margin-bottom: 18px; }
+
+  h1 { color: var(--onug-text); font-size: 38px; font-weight: 700; line-height: 1.14; margin: 0; text-wrap: balance; }
+  h1 .hl, h2 .hl { color: var(--onug-green-dark); font-weight: 700; }
+
+  .byline { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-family: var(--font-mono); font-size: 12.5px; color: var(--onug-text-muted); margin-top: 18px; }
+
+  blockquote {
+    margin: 36px 0; padding-left: 22px;
+    border-left: 3px solid var(--onug-green);
+    font-size: 21px; line-height: 1.45; color: var(--onug-text);
+  }
+  blockquote cite { display: block; margin-top: 10px; font-size: 13px; font-style: normal; font-family: var(--font-mono); color: var(--onug-text-muted); }
+
+  h2 { color: var(--onug-text); font-size: 24px; font-weight: 600; line-height: 1.2; margin: 52px 0 6px; text-wrap: balance; }
+  h2 .comp-note { display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--onug-text-muted); text-transform: none; letter-spacing: 0; margin-top: 6px; }
+  h3 { color: var(--onug-text); font-size: 17px; font-weight: 600; margin: 30px 0 8px; }
+
+  p { font-size: 17px; line-height: 1.62; margin: 16px 0; color: var(--onug-text-secondary); }
+  strong { color: var(--onug-text); font-weight: 600; }
+
+  ul { font-size: 17px; line-height: 1.6; color: var(--onug-text-secondary); padding-left: 22px; }
+  li { margin: 8px 0; }
+  li strong { font-weight: 600; }
+
+  .quote-strip {
+    font-size: 14.5px; font-style: italic; color: var(--onug-text-muted);
+    margin: 10px 0 22px; padding-left: 2px;
+  }
+
+  /* ---------- navy callout ---------- */
+
+  .callout {
+    margin: 28px 0; padding: 26px 28px;
+    background: var(--onug-navy); color: var(--onug-on-dark);
+    border-radius: 6px;
+  }
+  .callout h3 { color: var(--onug-on-dark); margin: 0 0 6px; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .callout p { color: var(--onug-on-dark-muted); font-size: 14.5px; margin: 6px 0 16px; }
+  .callout ol, .callout ul { margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.55; color: var(--onug-on-dark); }
+  .callout ol li, .callout ul li { margin: 9px 0; }
+  .callout ol li b, .callout ul li b { color: var(--onug-green); font-weight: 600; }
+  .callout a { color: var(--onug-green); }
+  .callout .legend-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+  /* ---------- requirement rows (reused across every component) ---------- */
+
+  .req { display: grid; grid-template-columns: 82px 1fr; gap: 18px; padding: 16px 0; border-top: 1px solid var(--onug-border); }
+  .req:last-of-type { border-bottom: 1px solid var(--onug-border); }
+  .req .id { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--onug-green-dark); }
+  .req .id .src { display: block; margin-top: 4px; color: var(--onug-text-muted); font-weight: 500; }
+  .req .body b.title { color: var(--onug-text); font-weight: 600; display: block; margin-bottom: 3px; font-size: 15.5px; }
+  .req .body p { font-size: 15px; line-height: 1.55; margin: 0; color: var(--onug-text-secondary); }
+  .req .body .note { display: block; margin-top: 6px; font-size: 13px; color: var(--onug-text-muted); font-style: italic; }
+  .req .id .r { display: block; margin-top: 4px; color: var(--onug-green-dark); font-weight: 600; font-size: 11px; }
+  .req .body .v04 { display: block; margin-top: 8px; padding: 8px 12px; background: var(--onug-bg-alt); border-radius: 6px; font-size: 13.5px; line-height: 1.5; color: var(--onug-text-secondary); }
+  .req .body .v04 b { color: var(--onug-green-dark); font-weight: 600; }
+  .req .body .was { display: block; margin-top: 6px; font-size: 12.5px; color: var(--onug-text-muted); }
+  .req.new .id { color: var(--onug-text); }
+  .req.baseline { border-left: 3px solid var(--onug-green); padding-left: 12px; }
+  .req.open { border-left: 3px solid var(--onug-orange); padding-left: 12px; }
+
+  /* ---------- tag row ---------- */
+
+  .tag-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 8px; }
+  .tag {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 5px 13px; border: 1px solid var(--onug-border-strong); border-radius: 999px;
+    color: var(--onug-text-secondary);
+  }
+  .tag.accent { border-color: var(--onug-green); color: var(--onug-green-dark); }
+  .tag.orange { border-color: var(--onug-orange); color: var(--onug-orange-dark); }
+  .tag.v4 { border-color: var(--onug-green-dark); color: var(--onug-green-dark); background: var(--onug-white); }
+  .tag.dark { background: var(--onug-navy); border-color: var(--onug-navy); color: #fff; }
+
+  /* ---------- perimeter constraints ---------- */
+
+  .constraint-wrap { overflow-x: auto; margin: 20px 0; }
+  table.constraints { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.constraints thead th {
+    text-align: left; padding: 9px 12px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--onug-text-muted);
+    border-bottom: 2px solid var(--onug-green);
+  }
+  table.constraints tbody td { padding: 11px 12px; border-bottom: 1px solid var(--onug-border); vertical-align: top; color: var(--onug-text-secondary); line-height: 1.45; }
+  table.constraints .who { color: var(--onug-text); font-weight: 600; white-space: nowrap; }
+  table.constraints .ref { font-family: var(--font-mono); font-size: 11.5px; color: var(--onug-text-muted); white-space: nowrap; }
+
+  /* ---------- sources ---------- */
+
+  .sources {
+    margin-top: 52px; padding-top: 22px; border-top: 2px solid var(--onug-green);
+    display: flex; flex-direction: column; gap: 8px;
+    font-family: var(--font-mono); font-size: 12.5px;
+  }
+  .sources .lbl { color: var(--onug-text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; margin-bottom: 4px; }
+  .sources a { text-decoration: none; }
+
+  footer {
+    margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--onug-border);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    font-family: var(--font-mono); font-size: 11.5px; color: var(--onug-text-muted);
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 28px; }
+    .req { grid-template-columns: 1fr; gap: 4px; }
+    .rpt-mast { flex-direction: column; align-items: flex-start; }
+    .rpt-mast .kind { text-align: left; }
+  }
+</style>
+
+<article class="report">
+
+  <div class="rpt-mast">
+    <svg width="132" height="32" viewBox="0 0 276 66.9" role="img" aria-label="ONUG">
+      <path d="M33.4,14c-10.7,0-19.5,8.7-19.5,19.5c0,10.7,8.7,19.5,19.5,19.5c10.7,0,19.5-8.7,19.5-19.5C52.9,22.7,44.2,14,33.4,14 M33.4,66.9C15,66.9,0,51.9,0,33.4C0,15,15,0,33.4,0s33.4,15,33.4,33.4C66.9,51.9,51.9,66.9,33.4,66.9" fill="#8FC73E"/>
+      <path d="M88.1,29.1c0-8.4,6.8-15.2,15.2-15.2c8.4,0,15.2,6.8,15.2,15.2v37.8h13.9V29.1c0-16-13.1-29.1-29.1-29.1c-16,0-29.1,13.1-29.1,29.1v37.8h13.9V29.1z" fill="#000000"/>
+      <path d="M183.2,37.8c0,8.4-6.8,15.2-15.2,15.2c-8.4,0-15.2-6.8-15.2-15.2V0h-13.9v37.8c0,16,13.1,29.1,29.1,29.1c16,0,29.1-13.1,29.1-29.1V0h-13.9V37.8z" fill="#000000"/>
+      <path d="M253.3,45.3c-3.6,4.7-9.2,7.7-15.5,7.7c-10.7,0-19.5-8.7-19.5-19.5c0-10.7,8.7-19.5,19.5-19.5c6.2,0,11.7,2.9,15.3,7.5H269C264.2,8.9,252,0,237.9,0c-18.4,0-33.4,15-33.4,33.4s15,33.4,33.4,33.4c14.3,0,26.5-9,31.3-21.6H253.3z" fill="#000000"/>
+      <rect x="246.8" y="26.4" width="29.2" height="13.9" fill="#000000"/>
+    </svg>
+    <div class="kind">Collaborative Working Groups<br>WG1 &middot; Agentic Control Plane</div>
+  </div>
+
+  <div class="eyebrow">Requirements Document &middot; Draft v0.4 Architecture</div>
+  <h1>Requirements for the <span class="hl">Agentic Control Plane</span></h1>
+  <div class="byline">
+    <span>WG1 &mdash; One Control Plane, Every Domain</span><span>&middot;</span>
+    <span>Draft v0.4 proposed 2026-11-12 &middot; ratified v0.2 (architecture dated 2026-08-06) stands until adopted</span><span>&middot;</span>
+    <span>this spec 2026-09-15</span><span>&middot;</span>
+    <span>v0.4 edition 2026-11-30</span><span>&middot;</span>
+    <span>owner: ONUG Collaborative</span>
+  </div>
+
+  <blockquote>
+    The architecture map draws four boxes and says this is what every domain runs on. This document says, box by box, what has to be true for that claim to hold &mdash; using the working group's own list of 24 requirements as the source of what goes in each box.
+  </blockquote>
+
+  <h2>Scope and method</h2>
+  <p>This document starts from the diagram, not the list. The "One Control Plane, Every Domain" architecture draws the Agentic Control Plane as four components &mdash; Agent Trust Fabric, Registry/Personas/BOM, Runtime Supervision, and Private Open Router &mdash; sitting under a Human Oversight &amp; Governance band and above a perimeter of resources agents never touch directly. Each requirement below is placed in the box it belongs to, using the exact wording the WG1 scoping document (Agentic Overlay Alignment Analysis) uses for that item. Every one of the 25 items appears exactly once.</p>
+  <p>Two labels carry forward from the source analysis: a <span class="tag accent" style="padding:2px 9px;">green bar</span> marks the six items that also map 1:1 to an AOMC control (the externally-validated minimum baseline) &mdash; these are non-negotiable regardless of the Fall 2026 track vote. An <span class="tag orange" style="padding:2px 9px;">orange bar</span> marks a requirement the source material itself calls unresolved &mdash; an open gap, a field-wide problem, or scope still to be decided.</p>
+
+  <h2>About this edition</h2>
+  <p>The architecture map moved to <a href="ONUG-Agentic-Control-Plane-Reference-Architecture-Draft-v0.4.html">Draft v0.4</a> on 2026-11-12. v0.4 states seventeen numbered requirements, R1&ndash;R17, written at the level of the architecture and citing the alignment items they came from. This edition keeps the 25 items and their wording, and lays v0.4 over them:</p>
+  <ul>
+    <li>Each item shows the <strong>R-numbers</strong> that cite it, in green under its ID. R stands for <strong>Requirement</strong>: R1&ndash;R17 are Draft v0.4's numbered requirements.</li>
+    <li>Where v0.4 tightens or extends an item, a grey <strong>Draft v0.4</strong> panel says how, in the draft's terms. The item's own wording is unchanged.</li>
+    <li>Five v0.4 requirements (R2, R7, R8, R10, R16) have no item behind them. They get their own section, <a href="#new-in-v04">New in v0.4</a>.</li>
+    <li>The <a href="#crosswalk">R1&ndash;R17 crosswalk</a> at the end maps each requirement back to the items it rests on.</li>
+  </ul>
+  <p>Ratified v0.2 stands until WG1 adopts v0.4. Read every Draft v0.4 panel as proposed, not agreed. The <a href="report-onug-wg1-architecture-reference.html">reference diagram</a> carries the same changes in picture form.</p>
+
+  <div class="callout">
+    <h3>How to read the plane</h3>
+    <p>Quoted directly from the architecture map's own labels.</p>
+    <div class="legend-row">
+      <span class="tag dark">Human Oversight &amp; Governance</span>
+      <span class="tag dark">Agent Trust Fabric ★</span>
+      <span class="tag dark">Registry, Personas &amp; BOM</span>
+      <span class="tag dark">Runtime Supervision</span>
+      <span class="tag dark">Private Open Router ★</span>
+    </div>
+    <ul style="margin-top:16px;">
+      <li><b>★ marks the two components the map calls out as distinctive</b> &mdash; Trust Fabric and Private Open Router. Registry/Personas/BOM and Runtime Supervision are just as required; they're simply not the novel part.</li>
+      <li>The plane sits below a governance band and above four <b>governed resources</b> &mdash; Enterprise Identity Systems, Telemetry/Sources of Truth, Tools &amp; Enterprise Data, Model Estate &mdash; that agents reach only through it, never around it.</li>
+      <li>NOC and SOC (WG2, WG3) are the first two <b>domain personas</b> plugging into this plane. They are not WG1's requirements &mdash; they're proof the plane's requirements are domain-agnostic. See "Out of scope" below.</li>
+    </ul>
+  </div>
+
+  <h2>Human Oversight &amp; Governance</h2>
+  <div class="quote-strip">"decision rights &middot; approval of personas &amp; task sets &middot; change-stop authority &middot; one oversight model across every domain"</div>
+  <p>This band sits above the plane, not inside it. Its job is to decide what the plane is allowed to enforce &mdash; the plane itself has no authority to set its own risk appetite.</p>
+
+  <div class="req baseline"><div class="id">GOV-1<span class="src">item #1</span><span class="r">AOMC-6 &rarr; R15</span></div><div class="body"><b class="title">Agentic Control Framework</b><p>Publish one classification model for agents (assistant, copilot, workflow agent, autonomous agent, multi-agent system), four risk tiers (low/moderate/high/critical), and a decision-rights matrix that says who approves what at each tier.</p><span class="note">Maps to AOMC-6, Governance of Agent Autonomy. This is the document every other requirement's risk tier resolves back to.</span></div></div>
+  <div class="req"><div class="id">GOV-2<span class="src">item #2</span></div><div class="body"><b class="title">Governance Model</b><p>Name who owns what: executive sponsor, agent owner, business owner, platform owner, and security &mdash; plus the escalation and exception path when they disagree.</p></div></div>
+  <div class="req"><div class="id">GOV-3<span class="src">item #6</span><span class="r">R15</span></div><div class="body"><b class="title">Human Oversight Policy</b><p>List the decisions that always need a human sign-off (financial commitments, contract changes, customer-impacting actions, production changes) and define the emergency-stop and escalation procedures.</p><span class="note">This is where the diagram's "change-stop authority" gets specified.</span><span class="v04"><b>Draft v0.4 &middot; R15:</b> Approvers are identified by verified sign-in, never by a claimed name. The emergency stop reaches every cell. Resuming is a separate, recorded decision in each cell: a stop spreads on its own, a resume does not.</span></div></div>
+
+  <h2>Agent Trust Fabric <span class="hl">★</span></h2>
+  <div class="quote-strip">"non-human identity &middot; attestation &middot; gateway-held credentials &mdash; agents never touch secrets &middot; per-step scoped tokens &middot; least privilege &middot; deprovisioning first &middot; kill-on-drift"</div>
+  <p>Everything in this box answers one question: how does the plane know which agent this is, and what is it allowed to hold?</p>
+
+  <div class="req baseline"><div class="id">TF-1<span class="src">item #5</span><span class="r">R1 &middot; R3 &middot; R5</span></div><div class="body"><b class="title">Agent IAM Standard</b><p>Give every agent a unique, non-human identity. Enforce least privilege and just-in-time access. Rotate credentials automatically and manage keys centrally &mdash; no agent holds a long-lived secret.</p><span class="note">Maps to AOMC-1, Identity, Lifecycle &amp; Attestation.</span><span class="v04"><b>Draft v0.4 &middot; R1, R3, R5:</b> The plane issues agents' tokens itself (R5). Agents hold no credential at all, not even their own identity token (R1). Per-step minimum-necessary scope is enforced by the plane against the approved step sequence; per-step <em>tokens</em> stay the target and a vendor challenge, listed as still open (R3).</span></div></div>
+  <div class="req baseline"><div class="id">TF-2<span class="src">item #10</span><span class="r">AOMC-4 &rarr; R3, R13</span></div><div class="body"><b class="title">Security Control Baseline (identity half)</b><p>Enforce zero trust on every authentication and authorization decision. Prevent privilege escalation. Fail secure by design, and validate the design with red-teaming and penetration testing.</p><span class="note">Maps to AOMC-4, Zero Trust Enforcement. The other half of item #10 (resiliency tiers, testing program) lives under Cross-Cutting Assurance below.</span></div></div>
+  <div class="req"><div class="id">TF-3<span class="src">item #16</span><span class="r">R14 &middot; R17</span></div><div class="body"><b class="title">Multi-Vendor Control Plane</b><p>Let agents prove identity, authorization, and accountability across organizational and vendor boundaries &mdash; without a shared identity provider or a custom integration per partner.</p><span class="note">This is the "federated, no über-controller" property in the diagram's own header.</span><span class="v04"><b>Draft v0.4 &middot; R14, R17:</b> Federation now has a rule. Each cell (a cluster, site or edge host) enforces on its own; a coordinating layer distributes signed policy and stop commands but enforces nothing; only signed state crosses between cells; a cell that cannot confirm its stop state is current refuses changes and keeps serving reads (R14). A managed or third-party platform can host agents as a cell if it takes its enforced policy from the plane's single source, keeps agent egress inside governed gateways, sends its records to the plane's journal, exposes stop and revoke the plane can drive within the kill budget, and gives the witness network evidence (R17).</span><span class="was">Was marked open in v0.2 ("no reference implementation exists yet"). v0.4 does not list it as open, so the open bar is removed here.</span></div></div>
+  <div class="req"><div class="id">TF-4<span class="src">item #20</span><span class="r">R1</span></div><div class="body"><b class="title">Credential-in-Context Protection</b><p>Secrets must never enter an agent's prompt, context window, or reasoning trace. Credentials get injected only at the proxy or tool-call boundary, through a secrets manager, with leak detection on everything the agent produces.</p><span class="note">This is the literal source of "agents never touch secrets" in the diagram.</span><span class="v04"><b>Draft v0.4 &middot; R1:</b> Goes further than the context window: no credential exists in the agent's <em>workload</em>, its own identity token included. An enforcement point outside the agent holds its identity and presents short-lived tokens on its behalf, because a token held by the agent is a bearer credential an agent turned by injected instructions can copy and replay.</span></div></div>
+  <div class="req"><div class="id">TF-5<span class="src">item #21</span><span class="r">R1 &middot; R12</span></div><div class="body"><b class="title">Agent-to-Next-Hop Authentication</b><p>Every hop in an agent's path &mdash; a tool server, a peer agent, a direct API call &mdash; requires cryptographic proof of identity, so a stolen token is useless to anyone it wasn't issued to.</p><span class="note">This is the diagram's "every hop mutually authenticated."</span><span class="v04"><b>Draft v0.4 &middot; R12:</b> Tools and data endpoints are unreachable, not just blocked, without an identity the plane authorizes. Escape paths are prevented (runtime egress), hidden (reachability) and detected (witness).</span></div></div>
+
+  <h2>Registry, Personas &amp; BOM</h2>
+  <div class="quote-strip">"the persona record: autonomy, model, estate, approved task set &middot; agent bill of materials &middot; data classes &middot; rights &amp; normal-behavior spec (open gap &mdash; vendor challenge)"</div>
+  <p>This box is the record of what each agent is and is allowed to do &mdash; the thing every other component checks against.</p>
+
+  <div class="req"><div class="id">REG-1<span class="src">item #3</span></div><div class="body"><b class="title">Risk Assessment Standard</b><p>One scoring model and template covering financial, security, privacy, compliance, operational, reputational, regulatory, and data-sensitivity risk. This is what sets each agent's risk tier.</p></div></div>
+  <div class="req"><div class="id">REG-2<span class="src">item #4</span></div><div class="body"><b class="title">Inventory and Registry</b><p>Track every agent: name, owner, purpose, data it can reach, systems it's connected to, model it runs on, risk classification, approval and production status.</p><span class="note">This is the diagram's "persona record."</span></div></div>
+  <div class="req"><div class="id">REG-3<span class="src">item #18</span><span class="r">R4</span></div><div class="body"><b class="title">Agent Personas</b><p>Identity governance changes with the use case &mdash; an ad hoc assistant flow needs different identity handling than a structured, multi-team business process.</p><span class="v04"><b>Draft v0.4 &middot; R4:</b> A testable rule for the person-bound case: the assistant acts with the overlap of the user's authority and the persona's grants, only with the user's recorded consent, which the user can revoke. Each session is bound to one user and kept apart from other users' sessions. Both identities are recorded on every action.</span></div></div>
+  <div class="req open"><div class="id">REG-4<span class="src">item #23</span></div><div class="body"><b class="title">Agentic Process Notation &amp; Authorization Scope</b><p>Extend BPMN 2.0 so each process step carries its objective, authorization-scope reference, data-sensitivity class, volume bound, and a flag for whether it crosses a trust boundary &mdash; so the review of what an agent can do lives in the same diagram as what it does.</p></div></div>
+  <div class="req open"><div class="id">REG-5<span class="src">item #24</span><span class="r">R6</span></div><div class="body"><b class="title">Rights Bill of Materials &amp; Access Reconciliation</b><p>Keep a version-controlled inventory of the permissions each process step actually needs, alongside standard AI-BOMs. Reconcile declared access against actual access, classification, and data volume automatically &mdash; any mismatch is a finding.</p><span class="note">This is the diagram's "rights &amp; normal-behavior spec," explicitly flagged there as an open gap and posed to vendors as a challenge. No product does this today.</span><span class="v04"><b>Draft v0.4 &middot; R6:</b> v0.4 proposes what a Rights-BOM must hold: for each step and tool, the rights, data class, volume bound and permitted peers, reconciled continuously against actual behavior. A mismatch is a finding and can trigger quarantine. Still a proposal; no standard exists, and v0.4 keeps it on its still-open list.</span></div></div>
+
+  <h2>Runtime Supervision</h2>
+  <div class="quote-strip">"policy check on every message &amp; call &middot; injection filtering (prompt &middot; inferred &middot; hidden-instruction) &middot; composite-authority detection &middot; quarantine &middot; immutable audit journal"</div>
+  <p>This box watches what agents actually do, in real time, and can stop them.</p>
+
+  <div class="req baseline"><div class="id">RS-1<span class="src">item #7</span><span class="r">AOMC-3, 5 &rarr; R10</span></div><div class="body"><b class="title">Action Guardrails</b><p>Define allowed, restricted, and denied actions with an authorized tool catalog. Enforce rate limits, spending limits, confidence thresholds, and scope boundaries at runtime. Set data-handling, compliance, and regulatory restrictions on what an agent may read, transform, or send.</p><span class="note">Maps to both AOMC-3 (Data Guardrails) and AOMC-5 (Secure Orchestration &amp; Tool Authorization) &mdash; the source analysis delivers both from this one catalog.</span></div></div>
+  <div class="req baseline"><div class="id">RS-2<span class="src">item #8</span><span class="r">AOMC-2 &rarr; R2, R8</span></div><div class="body"><b class="title">Observability and Monitoring</b><p>Instrument every agent with telemetry, tracing, action and prompt logging, and decision traceability over immutable data. Run anomaly detection and alert a human in time to abort.</p><span class="note">Maps to AOMC-2, Runtime Monitoring &amp; Rogue Agent Detection.</span></div></div>
+  <div class="req"><div class="id">RS-3<span class="src">item #9</span><span class="r">R11</span></div><div class="body"><b class="title">Audit and Traceability Architecture</b><p>Immutably capture every user request, agent reasoning summary, tool call, action, data access, and approval &mdash; enough to support forensics, compliance review, and incident investigation.</p><span class="note">This is the diagram's "immutable audit journal," and the evidentiary backbone TF-1's attestation and RS-2's forensic replay both depend on.</span><span class="v04"><b>Draft v0.4 &middot; R11:</b> The audit is verifiable by parties outside the operator, and exports in a standard event schema a SOC can ingest. Tamper evidence alone proves integrity only to someone who trusts the operator.</span></div></div>
+  <div class="req"><div class="id">RS-4<span class="src">item #13</span><span class="r">R13</span></div><div class="body"><b class="title">Incident Response Playbook</b><p>Cover runaway agents, unauthorized actions, hallucinated decisions, breaches, data leakage, and policy violations, with defined containment, a kill-switch process, and recovery.</p><span class="note">This is the diagram's "quarantine."</span><span class="v04"><b>Draft v0.4 &middot; R13:</b> Kill-on-drift removes every path independently (identity, tokens, runtime egress, reachability, model access) within a stated time, everywhere the agent runs. One failed step or one bypass must not leave the agent live.</span></div></div>
+  <div class="req open"><div class="id">RS-5<span class="src">item #19</span></div><div class="body"><b class="title">Inferred Prompt Injection</b><p>Defend against indirect injection &mdash; content that alters an agent's intent without a direct prompt attack &mdash; by filtering what the agent can see, logging both direct and indirect outcomes, and constraining flows to limit blast radius.</p><span class="note">This is the "inferred · hidden-instruction" half of the diagram's injection filtering.</span><span class="v04"><b>Draft v0.4 &middot; still open:</b> v0.4 lists inferred injection as still open: it is filtered, not proved absent. The open bar is added here for that reason.</span></div></div>
+  <div class="req"><div class="id">RS-6<span class="src">item #22</span><span class="r">R3 &middot; R9</span></div><div class="body"><b class="title">Aggregate Grant Risk</b><p>Evaluate an agent's combined set of grants, not each one in isolation &mdash; individually narrow, individually-approved permissions can add up to more authority than intended. Monitor for composite-access patterns, not just single-action anomalies.</p><span class="note">Named in the source as a field-wide open problem: no framework today proves a bound on composite authority. Monitoring is the interim compensating control, not a fix.</span><span class="v04"><b>Draft v0.4 &middot; R9, R3:</b> An agent whose combined grants, alone or through the agents it may call, can reach a toxic combination is refused before deployment, with a counterexample (R9). The check covers a model of the grants, not every possible action, so runtime detection stays. A sequence rule can also require that an argument came from the result of an earlier approved call &mdash; for example, a change may target only a device the inventory read returned &mdash; closing an injected-argument path that per-call checks miss (R3).</span><span class="was">Was marked open in v0.2. v0.4 makes the pre-deployment refusal a requirement and does not list it as open, so the open bar is removed here.</span></div></div>
+
+  <h2 id="new-in-v04">New in v0.4 <span class="comp-note">requirements with no alignment item behind them &mdash; proposed, not yet adopted</span></h2>
+  <p>These five come from building a reference implementation and comparing it with a managed agent platform. None of the 25 items asks for them, so they are listed by R-number, in the draft's wording.</p>
+
+  <div class="req new"><div class="id">R2<span class="src">new</span><span class="r">AOMC-2</span></div><div class="body"><b class="title">Runtime Containment</b><p>Each agent runs in an isolated runtime whose only network exit is the plane's enforcement point, which allows only the egress the persona is granted. The same controls, identity and audit apply on any host: container platform, virtual machine or edge.</p><span class="note">Controls tied to one platform's network rules don't follow agents to other hosts, and can't tell which program inside the agent opened a connection. v0.4 lists isolation strength as still open: hosts without hardware virtualization get weaker isolation.</span></div></div>
+  <div class="req new"><div class="id">R7<span class="src">new</span><span class="r">Registry</span></div><div class="body"><b class="title">One Source for Every Layer</b><p>Each agent's registry entry is the single source from which every enforcement layer is generated. The tool catalog and the rule sets an entry relies on are part of that source, and are approved the same way. The signed BOM records what was generated, and an agent whose enforced policy does not match is refused.</p><span class="note">With several enforcement layers, the main risk is that they disagree. Builds on REG-2's inventory and the BOM in the diagram.</span></div></div>
+  <div class="req new"><div class="id">R8<span class="src">amended</span><span class="r">AOMC-2</span></div><div class="body"><b class="title">Layered Enforcement, Fail Closed</b><p>Policy is enforced in layers (reachability, runtime egress, gateway, policy decision, sequence rules), so no single failure or bypass opens a path. A layer that cannot read the state it enforces from refuses; it never allows.</p><span class="note">Amends v0.2's "policy check on every message &amp; call." Related to RS-1 and to TF-2's "fail secure by design," though v0.4 cites neither item.</span></div></div>
+  <div class="req new"><div class="id">R10<span class="src">new</span><span class="r">AOMC-3, AOMC-5</span></div><div class="body"><b class="title">Independent Witness</b><p>An independent witness observes what agents actually did, on the host and on the network, and reconciles it with the plane's records. An action with no matching record quarantines the agent.</p><span class="note">Detection that reads only the plane's own records (RS-2, RS-3) cannot see a call that went around the plane.</span></div></div>
+  <div class="req new"><div class="id">R16<span class="src">new</span><span class="r">vendor package</span></div><div class="body"><b class="title">An Acceptance Test for Every Requirement</b><p>Every requirement has an acceptance test with a pass condition. Vendors run the same tests.</p><span class="note">Requirements without pass conditions can be compared but not checked. None of the items in this document has a pass condition yet; writing them is the work R16 sets (see Status &amp; next step).</span></div></div>
+
+  <h2>Private Open Router <span class="hl">★</span></h2>
+  <div class="quote-strip">"every model call routed by cost &middot; risk &middot; sovereignty &middot; certification &middot; right-size the model per task &middot; spend caps &middot; usage attribution &mdash; the AI FinOps lever for every domain"</div>
+  <p>The one component with a single requirement behind it &mdash; and the one the source material is most explicit is undefined.</p>
+
+  <div class="req open"><div class="id">POR-1<span class="src">item #17</span></div><div class="body"><b class="title">Private Open Routing</b><p>Route every model call by data sovereignty, tokenomics, AI FinOps cost, and national-security constraints, so cheap models handle routine work and frontier models are reserved for what needs them.</p><span class="note">Scope is explicitly undefined in the source: "for the WG to determine and scope the demonstration." Nothing below this line is committed yet.</span></div></div>
+
+  <h2>Cross-cutting assurance <span class="comp-note">not one plane box &mdash; the process every box above is enforced through</span></h2>
+  <p>These four don't correspond to a component on the diagram. They're the wrapper that makes the four boxes above real rather than aspirational.</p>
+
+  <div class="req"><div class="id">PROC-1<span class="src">item #11</span></div><div class="body"><b class="title">Agent Lifecycle Management (SDLC)</b><p>Eight stages &mdash; request, assessment, design, testing, approval, deployment, monitoring, retirement &mdash; each with a required artifact (design document, risk assessment, test evidence, approval record).</p><span class="note">Every requirement above gets enforced stage by stage through this process, not as a one-time check.</span></div></div>
+  <div class="req"><div class="id">PROC-2<span class="src">item #12</span><span class="r">see R16</span></div><div class="body"><b class="title">Validation and Assurance Program</b><p>Test functionality, accuracy, safety, security, resilience (including chaos testing), performance, and regulatory compliance. Produce test plans, certification reports, and approval criteria.</p><span class="note">This is where TF-2's red-teaming and penetration testing actually run.</span></div></div>
+  <div class="req"><div class="id">PROC-3<span class="src">item #14</span><span class="r">R11</span></div><div class="body"><b class="title">Compliance and Regulatory Mapping</b><p>Map the requirements above to NIST AI RMF, ISO 42001, ISO 27001, SOC 2, the EU AI Act, and applicable industry regulations &mdash; proving that meeting this document also satisfies external frameworks.</p><span class="v04"><b>Draft v0.4 &middot; R11:</b> v0.4 cites this item for R11's standard event schema: the audit exports in a schema a SOC can ingest without a custom parser.</span></div></div>
+  <div class="req"><div class="id">PROC-4<span class="src">item #15</span></div><div class="body"><b class="title">Operational Metrics and KPIs</b><p>Report risk metrics (high-risk agents, violations, incidents), operational metrics (agents in production, override rate, success rate), and business metrics (productivity, cost savings, cycle time).</p><span class="note">Has nothing to report on until the requirements above exist in production.</span></div></div>
+
+  <h2>Boundary constraints</h2>
+  <p>The diagram's bottom band isn't a fifth plane component &mdash; it's four resources the plane protects by keeping agents out of them directly. Each constraint below is enforced by requirements already listed; this table just states the invariant the diagram draws.</p>
+
+  <div class="constraint-wrap">
+    <table class="constraints">
+      <thead><tr><th>Resource</th><th>Invariant</th><th>Enforced by</th><th>v0.4</th></tr></thead>
+      <tbody>
+        <tr><td class="who">Enterprise Identity Systems</td><td>Air-gapped from agents. An agent can never reach into an IdP to promote or mint its own authority. <strong>v0.4:</strong> the plane issues agents' tokens itself; enterprise identity federates into the plane only for people (approvers and delegating users); agents never authenticate against enterprise identity.</td><td class="ref">TF-1, TF-2</td><td class="ref">R5</td></tr>
+        <tr><td class="who">Telemetry, Sources of Truth &amp; Rulesets</td><td>Read-only to agents. An agent can observe what the estate is and what it should be, but can never rewrite its own baseline or the rules that judge it. <strong>v0.4:</strong> the rule sets an agent relies on are part of its registry entry's single source and are approved the same way.</td><td class="ref">RS-2, RS-3</td><td class="ref">R7</td></tr>
+        <tr><td class="who">Tools &amp; Enterprise Data</td><td>Reached only through governed MCP gateways the plane authorizes. No direct agent-to-device path exists. <strong>v0.4:</strong> unreachable, not just blocked, without an identity the plane authorizes; classified public / private / regulated.</td><td class="ref">RS-1, TF-5</td><td class="ref">R12</td></tr>
+        <tr><td class="who">Model Estate</td><td>Hybrid by design (frontier, open-weight, private on-prem). Every model is certified before use, version-pinned, and rolled back on regression.</td><td class="ref">POR-1, PROC-2</td><td class="ref">&mdash;</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Out of scope</h2>
+  <ul>
+    <li><b>Domain personas (NOC, SOC, and whatever plugs in next)</b> are not WG1 requirements. WG2 owns the NOC persona, WG3 owns the SOC persona; WG1's obligation ends at making the plane's four components domain-agnostic enough that a new persona can plug in "the same way." Nothing in this document specifies an ops loop, a gate name, or a domain-specific control.</li>
+    <li>REG-4, REG-5, RS-5, and POR-1 are marked open above, each for a different reason (an explicit vendor challenge, a proposal with no standard, a threat filtered but not proved absent, or undefined scope). None should be read as "specified" just because it has a requirement ID. Under v0.2, TF-3 and RS-6 were also open; Draft v0.4 states rules for both (R14, R17, R9) and no longer lists them as open. If WG1 does not adopt v0.4, they revert to open.</li>
+    <li>Tier and track assignment from the earlier draft of this document is intentionally dropped here. Priority now follows the diagram's own emphasis (★ components, baseline/AOMC bar, open bar) rather than a separate MUST/SHOULD/MAY scheme layered on top.</li>
+  </ul>
+
+  <div class="tag-row">
+    <span class="tag accent">Baseline &middot; maps to an AOMC control</span>
+    <span class="tag orange">Open &middot; source calls this unresolved</span>
+    <span class="tag">Everything else &middot; specified, not yet built</span>
+    <span class="tag v4">Grey panel &middot; Draft v0.4 change, proposed</span>
+  </div>
+
+  <h2 id="crosswalk">R1&ndash;R17 crosswalk</h2>
+  <p>R stands for Requirement. Each Draft v0.4 requirement, the alignment items the draft cites for it, and the items in this document it rests on. Where the draft cites an AOMC control rather than an item, the control is shown.</p>
+  <div class="constraint-wrap">
+    <table class="constraints">
+      <thead><tr><th>Req</th><th>v0.4 change</th><th>Short form</th><th>Draft cites</th><th>Items here</th></tr></thead>
+      <tbody>
+        <tr><td class="who">R1</td><td class="ref">Amended</td><td>No credential in the agent's workload, its identity token included</td><td class="ref">#20, #21 &middot; AOMC-1</td><td class="ref">TF-4, TF-5, TF-1</td></tr>
+        <tr><td class="who">R2</td><td class="ref">New</td><td>Isolated runtime whose only exit is the plane; same controls on any host</td><td class="ref">AOMC-2</td><td class="ref">New in v0.4</td></tr>
+        <tr><td class="who">R3</td><td class="ref">Amended</td><td>Per-step scope enforced; arguments traced to earlier results; per-step tokens a vendor challenge</td><td class="ref">#22 &middot; AOMC-1, 4</td><td class="ref">RS-6, TF-1</td></tr>
+        <tr><td class="who">R4</td><td class="ref">Amended</td><td>Person-bound: overlap of rights, revocable consent, one user per session</td><td class="ref">#18</td><td class="ref">REG-3</td></tr>
+        <tr><td class="who">R5</td><td class="ref">Clarified</td><td>The plane issues agent tokens; enterprise identity only for people</td><td class="ref">identity air gap</td><td class="ref">TF-1; boundary</td></tr>
+        <tr><td class="who">R6</td><td class="ref">Amended</td><td>Rights-BOM per step and tool, reconciled against behavior (proposed)</td><td class="ref">#24</td><td class="ref">REG-5</td></tr>
+        <tr><td class="who">R7</td><td class="ref">New</td><td>One source generates every layer; enforced must match the signed BOM</td><td class="ref">Registry</td><td class="ref">New in v0.4; boundary</td></tr>
+        <tr><td class="who">R8</td><td class="ref">Amended</td><td>Layered enforcement; a layer that loses its state refuses</td><td class="ref">AOMC-2</td><td class="ref">New in v0.4</td></tr>
+        <tr><td class="who">R9</td><td class="ref">Amended</td><td>Toxic combinations refused before deployment, with a counterexample</td><td class="ref">#22</td><td class="ref">RS-6</td></tr>
+        <tr><td class="who">R10</td><td class="ref">New</td><td>Independent witness reconciles observed actions with the plane's records</td><td class="ref">AOMC-3, 5</td><td class="ref">New in v0.4</td></tr>
+        <tr><td class="who">R11</td><td class="ref">Amended</td><td>Audit verifiable by outsiders; standard schema for SOCs</td><td class="ref">#9, #14</td><td class="ref">RS-3, PROC-3</td></tr>
+        <tr><td class="who">R12</td><td class="ref">Amended</td><td>Tools and data unreachable, not just blocked; prevented, hidden, detected</td><td class="ref">#21</td><td class="ref">TF-5; boundary</td></tr>
+        <tr><td class="who">R13</td><td class="ref">Amended</td><td>Kill removes every path independently, within a stated time, everywhere</td><td class="ref">#13 &middot; AOMC-4</td><td class="ref">RS-4</td></tr>
+        <tr><td class="who">R14</td><td class="ref">New</td><td>Each cell enforces alone; coordinating layer never enforces; partition rule</td><td class="ref">#16</td><td class="ref">TF-3</td></tr>
+        <tr><td class="who">R15</td><td class="ref">Amended</td><td>Verified approvers; stop reaches every cell; resume decided per cell</td><td class="ref">AOMC-6</td><td class="ref">GOV-3, GOV-1</td></tr>
+        <tr><td class="who">R16</td><td class="ref">New</td><td>An acceptance test with a pass condition for every requirement</td><td class="ref">vendor package</td><td class="ref">New in v0.4; PROC-2</td></tr>
+        <tr><td class="who">R17</td><td class="ref">New</td><td>A managed platform can host agents as a cell under five conditions</td><td class="ref">#16 &middot; vendor package</td><td class="ref">TF-3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Items no v0.4 requirement cites, and which v0.4 leaves as they were: GOV-2, REG-1, REG-2, REG-4, RS-5 (now flagged open), POR-1, PROC-1, PROC-2, PROC-4.</p>
+
+  <div class="callout">
+    <h3>Status &amp; next step</h3>
+    <p>Ratified v0.2 architecture (2026-07-28) stands &middot; Draft v0.4 proposed 2026-11-12 for WG1 review &middot; owner ONUG Collaborative.</p>
+    <ol>
+      <li><b>Now</b> &mdash; WG1 reviews Draft v0.4 with this edition and the <a href="report-onug-wg1-architecture-reference.html">v0.4 reference diagram</a> side by side, and adopts, amends or rejects it.</li>
+      <li><b>On adoption</b> &mdash; write an acceptance test with a pass condition for each requirement (R16), so vendor responses can be checked, not only compared.</li>
+      <li><b>Still open either way</b> &mdash; per-step tokens (R3), the Rights-BOM as a standard (REG-5, R6), inferred injection (RS-5), isolation strength by host (R2), and the scope of Private Open Routing (POR-1) and process notation (REG-4).</li>
+    </ol>
+  </div>
+
+  <div class="sources">
+    <div class="lbl">Sources</div>
+    <span>WG1 &mdash; Agentic Overlay Alignment Analysis (items #1&ndash;#24; 25 with the crosswalk)</span>
+    <a href="ONUG-Agentic-Control-Plane-Reference-Architecture-Draft-v0.4.html">ONUG Agentic Control Plane &mdash; Reference Architecture, Draft v0.4 (2026-11-12)</a>
+    <a href="../report-onug-25-requirements-crosswalk.html">The 25 &mdash; Crosswalk &amp; Provenance</a>
+  </div>
+
+  <footer>
+    <span>ONUG &mdash; WG1 requirements specification &middot; Draft v0.4 edition</span>
+    <span>Generated from ONUG Collaborative shared documents and Slack workspaces</span>
+  </footer>
+
+</article>
