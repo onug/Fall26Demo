@@ -1,0 +1,453 @@
+<meta charset="UTF-8">
+<title>One Control Plane, Every Domain — Reference Diagram (Draft v0.4)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap');
+
+  :root {
+    color-scheme: light;
+    --onug-white: #FFFFFF;
+    --onug-bg-alt: #F4F4F4;
+    --onug-border: #E8E8E8;
+    --onug-border-strong: #DADBDD;
+    --onug-text-muted: #585858;
+    --onug-text-secondary: #2C2C2C;
+    --onug-text: #000000;
+    --onug-navy: #0F1D2A;
+    --onug-ink: #141414;
+    --onug-on-dark: #FFFFFF;
+    --onug-on-dark-muted: #9B9B9B;
+    --onug-green: #8FC73E;
+    --onug-green-dark: #70A228;
+    --onug-orange: #F58220;
+    --onug-orange-dark: #DB7015;
+    --font-body: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--onug-white);
+    color: var(--onug-text-secondary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .report { max-width: 1180px; margin: 0 auto; padding: 64px 28px 100px; }
+
+  a { color: var(--onug-green-dark); transition: color 0.2s linear; }
+  a:hover { color: var(--onug-green); }
+  code, .mono { font-family: var(--font-mono); }
+  .wiki-ref { font-family: var(--font-mono); font-size: 0.92em; color: var(--onug-text-muted); }
+
+  .rpt-mast { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 20px; border-bottom: 2px solid var(--onug-green); margin-bottom: 36px; }
+  .rpt-mast svg.logo { flex: none; display: block; }
+  .rpt-mast .kind { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--onug-text-muted); text-align: right; line-height: 1.5; }
+
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--onug-green-dark); margin-bottom: 16px; }
+  h1 { color: var(--onug-text); font-size: 38px; font-weight: 700; line-height: 1.12; margin: 0; text-wrap: balance; max-width: 820px; }
+  .hl { color: var(--onug-green-dark); font-weight: 700; }
+  .byline { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-family: var(--font-mono); font-size: 12.5px; color: var(--onug-text-muted); margin-top: 16px; }
+
+  p { font-size: 17px; line-height: 1.6; margin: 16px 0; color: var(--onug-text-secondary); max-width: 820px; }
+  h2 { color: var(--onug-text); font-size: 22px; font-weight: 600; margin: 44px 0 12px; }
+  strong { color: var(--onug-text); font-weight: 600; }
+
+  .diagram-panel { margin-top: 32px; border: 1px solid var(--onug-border); border-radius: 6px; padding: 16px; overflow-x: auto; background: var(--onug-bg-alt); }
+  .diagram-panel svg { display: block; min-width: 1080px; }
+  .diagram-panel svg text { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+
+  .callout { margin: 28px 0; padding: 24px 26px; background: var(--onug-navy); color: var(--onug-on-dark); border-radius: 6px; max-width: 820px; }
+  .callout h3 { color: var(--onug-on-dark); margin: 0 0 8px; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .callout p { color: var(--onug-on-dark-muted); font-size: 14.5px; margin: 0 0 0; max-width: none; }
+  .callout p + p { margin-top: 10px; }
+  .callout b { color: var(--onug-green); font-weight: 600; }
+  .callout a { color: var(--onug-green); }
+
+  /* tags and rule list: from design-system-onug.html */
+  .tag-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 10px; border: 1px solid var(--onug-border-strong); border-radius: 999px; color: var(--onug-text-secondary); }
+  .tag.accent { border-color: var(--onug-green); color: var(--onug-green-dark); }
+
+  .rule-list { display: flex; flex-direction: column; gap: 0; margin: 16px 0 0; max-width: 980px; }
+  .rule-item { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 18px 0; border-top: 1px solid var(--onug-border); }
+  .rule-item:last-child { border-bottom: 1px solid var(--onug-border); }
+  .rule-item dt { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--onug-green-dark); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .rule-item dt .area { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: none; color: var(--onug-text-muted); }
+  .rule-item dd { margin: 0; font-size: 14.5px; line-height: 1.65; color: var(--onug-text-secondary); }
+  .rule-item dd .why { display: block; margin-top: 6px; color: var(--onug-text-muted); font-size: 13.5px; }
+  .rule-item dd ul { margin: 6px 0 0; padding-left: 18px; }
+  .rule-item dd li { margin: 3px 0; }
+
+  .sources { margin-top: 52px; padding-top: 22px; border-top: 2px solid var(--onug-green); display: flex; flex-direction: column; gap: 8px; font-family: var(--font-mono); font-size: 12.5px; }
+  .sources .lbl { color: var(--onug-text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; margin-bottom: 4px; }
+
+  footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--onug-border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; color: var(--onug-text-muted); }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 28px; }
+    .rpt-mast { flex-direction: column; align-items: flex-start; }
+    .rpt-mast .kind { text-align: left; }
+    .rule-item { grid-template-columns: 1fr; gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+</style>
+
+<article class="report">
+
+  <div class="rpt-mast">
+    <svg class="logo" width="132" height="32" viewBox="0 0 276 66.9" role="img" aria-label="ONUG">
+      <path d="M33.4,14c-10.7,0-19.5,8.7-19.5,19.5c0,10.7,8.7,19.5,19.5,19.5c10.7,0,19.5-8.7,19.5-19.5C52.9,22.7,44.2,14,33.4,14 M33.4,66.9C15,66.9,0,51.9,0,33.4C0,15,15,0,33.4,0s33.4,15,33.4,33.4C66.9,51.9,51.9,66.9,33.4,66.9" fill="#8FC73E"/>
+      <path d="M88.1,29.1c0-8.4,6.8-15.2,15.2-15.2c8.4,0,15.2,6.8,15.2,15.2v37.8h13.9V29.1c0-16-13.1-29.1-29.1-29.1c-16,0-29.1,13.1-29.1,29.1v37.8h13.9V29.1z" fill="#000000"/>
+      <path d="M183.2,37.8c0,8.4-6.8,15.2-15.2,15.2c-8.4,0-15.2-6.8-15.2-15.2V0h-13.9v37.8c0,16,13.1,29.1,29.1,29.1c16,0,29.1-13.1,29.1-29.1V0h-13.9V37.8z" fill="#000000"/>
+      <path d="M253.3,45.3c-3.6,4.7-9.2,7.7-15.5,7.7c-10.7,0-19.5-8.7-19.5-19.5c0-10.7,8.7-19.5,19.5-19.5c6.2,0,11.7,2.9,15.3,7.5H269C264.2,8.9,252,0,237.9,0c-18.4,0-33.4,15-33.4,33.4s15,33.4,33.4,33.4c14.3,0,26.5-9,31.3-21.6H253.3z" fill="#000000"/>
+      <rect x="246.8" y="26.4" width="29.2" height="13.9" fill="#000000"/>
+    </svg>
+    <div class="kind">Collaborative Working Groups<br>WG1 &middot; Agentic Control Plane</div>
+  </div>
+
+  <div class="eyebrow">Reference Diagram &middot; Full Detail</div>
+  <h1>One Control Plane, <span class="hl">Every Domain</span></h1>
+  <div class="byline">
+    <span>WG1 &mdash; Unified Architecture Map, Draft v0.4</span><span>&middot;</span>
+    <span>proposed 2026-11-12 for WG1 review</span><span>&middot;</span>
+    <span>v0.2 (ratified 2026-07-28) stands until adopted</span><span>&middot;</span>
+    <span>this redraw 2026-11-30</span><span>&middot;</span>
+    <span>owner: ONUG Collaborative</span>
+  </div>
+
+  <p>This is the working diagram behind every requirements document in this set, redrawn in ONUG's design language at full detail. This edition carries <strong>Draft v0.4</strong>: the smallest changes that reflect what building a reference implementation taught the group, and what comparing it with a managed agent platform added. Green <strong>NEW</strong> marks show what v0.4 adds; outlined <strong>v0.4</strong> marks show what it amends. The ratified v0.2 architecture stands until WG1 adopts v0.4. For the one-page executive cut, see the <a href="../report-onug-wg1-architecture-for-board-members-and-exec-sponsors.html">board &amp; executive view</a> (still v0.2); for the domain personas this plane supports, see the <a href="../report-onug-wg2-architecture-reference.html">WG2 (NOC)</a> and <a href="../report-onug-wg3-architecture-reference.html">WG3 (SOC)</a> reference diagrams. The full draft, with its own change marks, is <a href="ONUG-Agentic-Control-Plane-Reference-Architecture-Draft-v0.4.html">Reference Architecture Draft v0.4</a>.</p>
+
+  <div class="diagram-panel">
+    <svg viewBox="0 0 1200 1100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WG1 Agentic Control Plane Draft v0.4: governance band, domain personas, runtime containment on every agent host, the four-component control plane, and governed resources">
+      <defs>
+        <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#70A228"/></marker>
+        <marker id="arrGrey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#585858"/></marker>
+        <g id="pillNew"><rect x="0" y="0" width="38" height="16" rx="8" fill="#8FC73E"/><text x="19" y="11.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#000000" letter-spacing="0.06em">NEW</text></g>
+        <g id="pillChg"><rect x="0.5" y="0.5" width="37" height="15" rx="7.5" fill="#FFFFFF" stroke="#70A228" stroke-width="1"/><text x="19" y="11.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#70A228">v0.4</text></g>
+      </defs>
+
+      <!-- Governance band -->
+      <rect x="30" y="20" width="1140" height="70" rx="8" fill="#0F1D2A"/>
+      <text x="600" y="44" text-anchor="middle" font-size="15" font-weight="700" fill="#8FC73E">Human Oversight &amp; Governance &mdash; AOMC-6</text>
+      <text x="600" y="63" text-anchor="middle" font-size="12" fill="#9B9B9B">Decision rights &middot; approval of personas &amp; task sets &middot; human-in-the-loop for material actions, by verified approvers (R15)</text>
+      <text x="600" y="80" text-anchor="middle" font-size="12" fill="#9B9B9B">Emergency stop reaches every cell &middot; resuming is a separate, recorded decision in each cell &middot; one oversight model, every domain</text>
+      <use href="#pillChg" x="1120" y="28"/>
+
+      <!-- Domain personas label -->
+      <text x="600" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#585858" letter-spacing="0.06em">DOMAIN PERSONAS &mdash; EVERY DOMAIN PLUGS IN THE SAME WAY</text>
+
+      <!-- Persona boxes -->
+      <g>
+        <rect x="44" y="122" width="170" height="140" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+        <text x="129" y="147" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">NOC</text>
+        <text x="129" y="164" text-anchor="middle" font-size="10.5" fill="#585858">Network Ops &middot; WG2 v0.6</text>
+        <text x="129" y="190" text-anchor="middle" font-size="11" fill="#2C2C2C">Persona: autonomy,</text>
+        <text x="129" y="205" text-anchor="middle" font-size="11" fill="#2C2C2C">model, estate managed</text>
+        <text x="129" y="234" text-anchor="middle" font-size="10.5" font-style="italic" fill="#585858">"stop the bleeding,</text>
+        <text x="129" y="248" text-anchor="middle" font-size="10.5" font-style="italic" fill="#585858">protect revenue"</text>
+      </g>
+
+      <g>
+        <rect x="228" y="122" width="170" height="140" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+        <text x="313" y="147" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">SOC</text>
+        <text x="313" y="164" text-anchor="middle" font-size="10.5" fill="#585858">Security Ops &middot; WG3 v0.6</text>
+        <text x="313" y="190" text-anchor="middle" font-size="11" fill="#2C2C2C">Persona: autonomy,</text>
+        <text x="313" y="205" text-anchor="middle" font-size="11" fill="#2C2C2C">model, estate watched</text>
+        <text x="313" y="234" text-anchor="middle" font-size="10.5" font-style="italic" fill="#585858">"observe &amp; trace,</text>
+        <text x="313" y="248" text-anchor="middle" font-size="10.5" font-style="italic" fill="#585858">evidence first"</text>
+      </g>
+
+      <g>
+        <rect x="412" y="122" width="170" height="140" rx="8" fill="#FFFFFF" stroke="#DADBDD" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <text x="497" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#585858">Cloud &amp; Platform</text>
+        <text x="497" y="168" text-anchor="middle" font-size="10.5" fill="#585858">Ops</text>
+        <text x="497" y="194" text-anchor="middle" font-size="10.5" fill="#8a93a5">same template:</text>
+        <text x="497" y="208" text-anchor="middle" font-size="10.5" fill="#8a93a5">persona &#8594; loop &#8594; plane</text>
+        <text x="497" y="234" text-anchor="middle" font-size="10" font-style="italic" fill="#8a93a5">capacity &middot; cost &middot;</text>
+        <text x="497" y="248" text-anchor="middle" font-size="10" font-style="italic" fill="#8a93a5">config drift</text>
+      </g>
+
+      <g>
+        <rect x="596" y="122" width="170" height="140" rx="8" fill="#FFFFFF" stroke="#DADBDD" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <text x="681" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#585858">DevOps / CI-CD</text>
+        <text x="681" y="194" text-anchor="middle" font-size="10.5" fill="#8a93a5">same template:</text>
+        <text x="681" y="208" text-anchor="middle" font-size="10.5" fill="#8a93a5">persona &#8594; loop &#8594; plane</text>
+        <text x="681" y="234" text-anchor="middle" font-size="10" font-style="italic" fill="#8a93a5">build &middot; test &middot;</text>
+        <text x="681" y="248" text-anchor="middle" font-size="10" font-style="italic" fill="#8a93a5">deploy &middot; rollback</text>
+      </g>
+
+      <g>
+        <rect x="780" y="122" width="170" height="140" rx="8" fill="#FFFFFF" stroke="#DADBDD" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <text x="865" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#585858">Data &amp; Storage</text>
+        <text x="865" y="168" text-anchor="middle" font-size="10.5" fill="#585858">Ops</text>
+        <text x="865" y="194" text-anchor="middle" font-size="10.5" fill="#8a93a5">same template:</text>
+        <text x="865" y="208" text-anchor="middle" font-size="10.5" fill="#8a93a5">persona &#8594; loop &#8594; plane</text>
+        <text x="865" y="234" text-anchor="middle" font-size="10" font-style="italic" fill="#8a93a5">capacity &middot; lifecycle &middot;</text>
+        <text x="865" y="248" text-anchor="middle" font-size="10" font-style="italic" fill="#8a93a5">recovery</text>
+      </g>
+
+      <g>
+        <rect x="964" y="122" width="170" height="140" rx="8" fill="#FBFBFD" stroke="#DADBDD" stroke-width="1.2" stroke-dasharray="3 4"/>
+        <text x="1049" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#8a93a5">&hellip;any domain</text>
+        <text x="1049" y="176" text-anchor="middle" font-size="10" fill="#9a8fb5">facilities &middot; OT &middot; FinOps &middot;</text>
+        <text x="1049" y="190" text-anchor="middle" font-size="10" fill="#9a8fb5">service desk</text>
+        <text x="1049" y="218" text-anchor="middle" font-size="10" font-style="italic" fill="#9a8fb5">define a persona,</text>
+        <text x="1049" y="232" text-anchor="middle" font-size="10" font-style="italic" fill="#9a8fb5">plug into the plane</text>
+      </g>
+
+      <!-- Cross-domain cooperation note -->
+      <text x="221" y="284" text-anchor="middle" font-size="10.5" fill="#000000" stroke="#F4F4F4" stroke-width="3" paint-order="stroke" font-weight="600">cross-domain cooperation (NOC &#8644; SOC) &mdash; always through the plane, never around it</text>
+
+      <!-- Enrollment arrows: persona -> containment -->
+      <line x1="129" y1="262" x2="129" y2="320" stroke="#70A228" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+      <line x1="313" y1="262" x2="313" y2="320" stroke="#70A228" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+      <line x1="497" y1="262" x2="497" y2="320" stroke="#70A228" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+      <line x1="681" y1="262" x2="681" y2="320" stroke="#70A228" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+      <line x1="865" y1="262" x2="865" y2="320" stroke="#70A228" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+      <line x1="1049" y1="262" x2="1049" y2="320" stroke="#70A228" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+      <text x="740" y="304" text-anchor="middle" font-size="10.5" fill="#70A228" stroke="#F4F4F4" stroke-width="4" paint-order="stroke" font-weight="700">enrollment &amp; mediation &mdash; every persona, every action</text>
+
+      <!-- NEW: Runtime containment band -->
+      <rect x="30" y="322" width="1140" height="64" rx="8" fill="#FFFFFF" stroke="#70A228" stroke-width="1.6" stroke-dasharray="8 4"/>
+      <text x="600" y="346" text-anchor="middle" font-size="13" font-weight="700" fill="#000000">Runtime Containment &mdash; the plane's enforcement point on every agent host (R1, R2)</text>
+      <text x="600" y="366" text-anchor="middle" font-size="11.5" fill="#2C2C2C">Each agent runs in an isolated runtime whose only exit is the plane &middot; the enforcement point holds the agent's identity and presents short-lived tokens for it</text>
+      <text x="600" y="380" text-anchor="middle" font-size="11.5" fill="#2C2C2C">only the egress the persona is granted &middot; the same controls on any host: container platform, virtual machine or edge</text>
+      <use href="#pillNew" x="1120" y="330"/>
+
+      <line x1="600" y1="386" x2="600" y2="404" stroke="#70A228" stroke-width="1.6" marker-end="url(#arrGreen)"/>
+
+      <!-- PLANE frame -->
+      <rect x="30" y="406" width="1140" height="318" rx="10" fill="#FFFFFF" stroke="#70A228" stroke-width="2.2"/>
+      <text x="600" y="432" text-anchor="middle" font-size="16" font-weight="800" fill="#70A228">THE AGENTIC CONTROL PLANE &mdash; WG1 DRAFT v0.4</text>
+      <text x="600" y="451" text-anchor="middle" font-size="11.5" fill="#585858" font-style="italic">federated &mdash; each cell enforces on its own (R14) &middot; managed agent platforms join as cells by contract (R17) &middot; no &uuml;ber-controller</text>
+      <text x="600" y="467" text-anchor="middle" font-size="11.5" fill="#585858" font-style="italic">outside agent control &middot; every hop mutually authenticated &middot; agents in three trust domains: enterprise functions &middot; workforce &middot; external</text>
+      <use href="#pillChg" x="1120" y="416"/>
+
+      <!-- Agent Trust Fabric -->
+      <g>
+        <rect x="52" y="482" width="260" height="226" rx="8" fill="#FFFFFF" stroke="#70A228" stroke-width="1.6"/>
+        <text x="182" y="506" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">&#9733; Agent Trust Fabric</text>
+        <use href="#pillChg" x="266" y="490"/>
+        <g font-size="11.5" fill="#2C2C2C">
+          <text x="66" y="532">&bull; Non-human identity, attested</text>
+          <text x="66" y="551">&bull; No credential in the agent, not</text>
+          <text x="77" y="568">even its own identity token (R1)</text>
+          <text x="66" y="587">&bull; The plane issues agent tokens (R5)</text>
+          <text x="66" y="606">&bull; Per-step scope enforced; per-step</text>
+          <text x="77" y="623">tokens a vendor challenge (R3)</text>
+          <text x="66" y="642">&bull; Mutual auth on every hop</text>
+          <text x="66" y="661">&bull; Deprovision first; kill-on-drift cuts</text>
+          <text x="77" y="678">every path, in every cell (R13)</text>
+        </g>
+      </g>
+
+      <!-- Registry -->
+      <g>
+        <rect x="322" y="482" width="260" height="226" rx="8" fill="#FFFFFF" stroke="#DADBDD" stroke-width="1.3"/>
+        <text x="440" y="506" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">Registry, Personas &amp; BOM</text>
+        <use href="#pillChg" x="538" y="490"/>
+        <g font-size="11.5" fill="#2C2C2C">
+          <text x="336" y="532">&bull; Persona type: person-bound or</text>
+          <text x="347" y="549">corporate function (R4)</text>
+          <text x="336" y="568">&bull; Purpose, approved task set, data</text>
+          <text x="347" y="585">class each step may touch</text>
+          <text x="336" y="604">&bull; Single source every layer is</text>
+          <text x="347" y="621">generated from; enforced policy</text>
+          <text x="347" y="638">must match the signed BOM (R7)</text>
+          <text x="336" y="657" fill="#F58220">&bull; Rights-BOM proposed; no</text>
+          <text x="347" y="674" fill="#F58220">standard exists yet (R6)</text>
+        </g>
+      </g>
+
+      <!-- Runtime Supervision -->
+      <g>
+        <rect x="592" y="482" width="260" height="226" rx="8" fill="#FFFFFF" stroke="#DADBDD" stroke-width="1.3"/>
+        <text x="722" y="506" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">Runtime Supervision</text>
+        <use href="#pillChg" x="806" y="490"/>
+        <g font-size="11.5" fill="#2C2C2C">
+          <text x="606" y="532">&bull; Checks in layers: reachability &middot;</text>
+          <text x="617" y="549">egress &middot; gateway &middot; policy &middot;</text>
+          <text x="617" y="566">sequence; fails closed (R8)</text>
+          <text x="606" y="585">&bull; Filters all injection types</text>
+          <text x="606" y="604">&bull; Composite risk bounded before</text>
+          <text x="617" y="621">deployment (R9); args traced (R3)</text>
+          <text x="606" y="640">&bull; Independent witness (R10)</text>
+          <text x="606" y="659">&bull; Quarantine; audit outsiders</text>
+          <text x="617" y="676">can verify, SOC schema (R11)</text>
+        </g>
+      </g>
+
+      <!-- Private Open Router -->
+      <g>
+        <rect x="862" y="482" width="260" height="226" rx="8" fill="#FFFFFF" stroke="#70A228" stroke-width="1.6"/>
+        <text x="992" y="506" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">&#9733; Private Open Router</text>
+        <g font-size="11.5" fill="#2C2C2C">
+          <text x="876" y="532">&bull; Cost, risk, sovereignty</text>
+          <text x="887" y="549">routing per model call</text>
+          <text x="876" y="568">&bull; Only certified, onboarded models</text>
+          <text x="876" y="587">&bull; Right-sized model per task</text>
+          <text x="876" y="606">&bull; Spend caps, usage tracked</text>
+          <text x="876" y="625">&bull; IP &amp; data-leak protection point</text>
+        </g>
+      </g>
+
+      <!-- Governed-access arrows: plane -> resources -->
+      <line x1="182" y1="724" x2="182" y2="770" stroke="#585858" stroke-width="1.5" marker-end="url(#arrGrey)"/>
+      <line x1="452" y1="724" x2="452" y2="770" stroke="#585858" stroke-width="1.5" marker-end="url(#arrGrey)"/>
+      <line x1="722" y1="724" x2="722" y2="770" stroke="#585858" stroke-width="1.5" marker-end="url(#arrGrey)"/>
+      <line x1="992" y1="724" x2="992" y2="770" stroke="#585858" stroke-width="1.5" marker-end="url(#arrGrey)"/>
+      <text x="600" y="752" text-anchor="middle" font-size="10.5" fill="#585858" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" font-weight="600">governed access &mdash; identity, data, tools &amp; models</text>
+
+      <!-- NEW: people-only arrow, enterprise identity -> plane -->
+      <line x1="96" y1="774" x2="96" y2="728" stroke="#70A228" stroke-width="1.6" marker-end="url(#arrGreen)"/>
+      <text x="104" y="752" font-size="10" font-weight="700" fill="#70A228" stroke="#F4F4F4" stroke-width="3" paint-order="stroke">people only</text>
+
+      <!-- Governed resources row -->
+      <g>
+        <rect x="52" y="774" width="260" height="120" rx="8" fill="#FFFFFF" stroke="#F58220" stroke-width="1"/>
+        <rect x="52" y="774" width="4" height="120" fill="#F58220"/>
+        <text x="70" y="798" font-size="13" font-weight="700" fill="#000000">Enterprise Identity Systems</text>
+        <use href="#pillChg" x="266" y="784"/>
+        <text x="70" y="822" font-size="11.5" fill="#2C2C2C">Air-gapped from agents &mdash; no</text>
+        <text x="70" y="840" font-size="11.5" fill="#2C2C2C">self-promotion. Only people federate</text>
+        <text x="70" y="858" font-size="11.5" fill="#2C2C2C">in: approvers and delegating users;</text>
+        <text x="70" y="876" font-size="11.5" fill="#2C2C2C">agents never authenticate here (R5).</text>
+      </g>
+
+      <g>
+        <rect x="322" y="774" width="260" height="120" rx="8" fill="#FFFFFF" stroke="#F58220" stroke-width="1"/>
+        <rect x="322" y="774" width="4" height="120" fill="#F58220"/>
+        <text x="340" y="798" font-size="13" font-weight="700" fill="#000000">Telemetry, Sources of Truth</text>
+        <text x="340" y="814" font-size="13" font-weight="700" fill="#000000">&amp; Rulesets</text>
+        <use href="#pillChg" x="536" y="784"/>
+        <text x="340" y="838" font-size="11.5" fill="#2C2C2C">Read-only to agents &mdash; rules</text>
+        <text x="340" y="856" font-size="11.5" fill="#2C2C2C">can't be self-rewritten. Rule sets are</text>
+        <text x="340" y="874" font-size="11.5" fill="#2C2C2C">approved with the registry entry (R7).</text>
+      </g>
+
+      <g>
+        <rect x="592" y="774" width="260" height="120" rx="8" fill="#FFFFFF" stroke="#F58220" stroke-width="1"/>
+        <rect x="592" y="774" width="4" height="120" fill="#F58220"/>
+        <text x="610" y="798" font-size="13" font-weight="700" fill="#000000">Tools &amp; Enterprise Data</text>
+        <use href="#pillChg" x="806" y="784"/>
+        <text x="610" y="822" font-size="11.5" fill="#2C2C2C">Only via governed MCP gateways.</text>
+        <text x="610" y="840" font-size="11.5" fill="#2C2C2C">Unreachable, not just blocked,</text>
+        <text x="610" y="858" font-size="11.5" fill="#2C2C2C">without an authorized identity (R12).</text>
+        <text x="610" y="876" font-size="11.5" fill="#2C2C2C">Classed public / private / regulated.</text>
+      </g>
+
+      <g>
+        <rect x="862" y="774" width="260" height="120" rx="8" fill="#FFFFFF" stroke="#F58220" stroke-width="1"/>
+        <rect x="862" y="774" width="4" height="120" fill="#F58220"/>
+        <text x="880" y="798" font-size="13" font-weight="700" fill="#000000">Model Estate</text>
+        <text x="880" y="822" font-size="11.5" fill="#2C2C2C">Hybrid by design &mdash; certified,</text>
+        <text x="880" y="840" font-size="11.5" fill="#2C2C2C">version-pinned, auto-rollback</text>
+        <text x="880" y="858" font-size="11.5" fill="#2C2C2C">on regression.</text>
+      </g>
+
+      <!-- Legend -->
+      <rect x="30" y="914" width="1140" height="122" rx="8" fill="#FFFFFF" stroke="#E8E8E8" stroke-width="1.2"/>
+      <text x="46" y="936" font-size="11.5" font-weight="700" fill="#000000">Legend</text>
+      <g font-size="11" fill="#2C2C2C">
+        <rect x="46" y="946" width="20" height="12" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+        <text x="72" y="956">Solid persona &mdash; defined today (WG2, WG3)</text>
+        <rect x="420" y="946" width="20" height="12" rx="2" fill="#FFFFFF" stroke="#DADBDD" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="446" y="956">Dashed persona &mdash; same template, future domain</text>
+        <use href="#pillNew" x="820" y="944"/>
+        <text x="866" y="956">added in v0.4</text>
+        <rect x="46" y="970" width="20" height="12" rx="2" fill="#FFFFFF" stroke="#F58220"/>
+        <text x="72" y="980">Governed resource &mdash; agents reach it only as policy allows</text>
+        <line x1="420" y1="976" x2="440" y2="976" stroke="#70A228" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrGreen)"/>
+        <text x="446" y="980">Enrollment &amp; mediation &mdash; every persona, every action</text>
+        <use href="#pillChg" x="820" y="968"/>
+        <text x="866" y="980">amended in v0.4 (see &ldquo;What changed&rdquo;)</text>
+        <line x1="46" y1="997" x2="66" y2="997" stroke="#585858" stroke-width="1.5" marker-end="url(#arrGrey)"/>
+        <text x="72" y="1001">Governed access &mdash; the plane to identity, data, tools, models</text>
+        <line x1="420" y1="1001" x2="440" y2="993" stroke="#70A228" stroke-width="1.6" marker-end="url(#arrGreen)"/>
+        <text x="446" y="1001">People only &mdash; approvers and delegating users federate in</text>
+        <text x="820" y="1001" font-weight="700" fill="#70A228">&#9733;</text>
+        <text x="834" y="1001">= the two focus candidates</text>
+        <text x="46" y="1024" fill="#585858">(R<tspan font-style="italic">n</tspan>) = Requirement <tspan font-style="italic">n</tspan> of Draft v0.4 (R1&ndash;R17), the requirement that label carries</text>
+      </g>
+
+      <text x="30" y="1058" font-size="11.5" fill="#585858">The control plane is the enabler of every agentic domain. NOC and SOC are simply the first two personas &mdash; any domain becomes agentic by</text>
+      <text x="30" y="1076" font-size="11.5" fill="#585858">defining a persona and plugging into the plane, inheriting identity, enforcement, audit, and model routing without rebuilding them.</text>
+      <text x="30" y="1094" font-size="11" font-style="italic" fill="#b0894a">Draft v0.4 (proposed 2026-11-12) &middot; v0.2 ratified 2026-07-28 stands until adopted &middot; composite of WG1 v0.4, WG2 NOC v0.6, WG3 SOC v0.6 &middot; redrawn in ONUG design language.</text>
+    </svg>
+  </div>
+
+  <h2>How to read this drawing</h2>
+  <p><strong>Five bands, top to bottom.</strong> Governance sets the risk appetite and now owns a stop that reaches every cell. Domain personas are how a team joins the system &mdash; NOC and WG2 defined it, SOC and WG3 applied the same template, and every dashed card is proof the template doesn't change per domain. <strong>New in v0.4,</strong> runtime containment puts the plane's enforcement point on every agent host: each agent runs in an isolated runtime whose only exit is the plane, and the enforcement point beside it holds the agent's identity, so a compromised agent holds nothing worth stealing. The plane is the one piece every persona shares. The bottom band is what no agent ever reaches directly.</p>
+  <p><strong>Three arrow styles carry the argument.</strong> Green dashed arrows are enrollment &mdash; a persona joining the plane, mediated at every action. Grey arrows are governed access &mdash; the plane reaching into identity, data, tools, or models on an agent's behalf, never the agent reaching in on its own. The one green arrow pointing up, new in v0.4, is the only direction enterprise identity may cross: people (approvers and the users behind person-bound assistants) federate into the plane; agents never authenticate against enterprise identity.</p>
+  <p><strong>Federation now has a rule.</strong> A cell &mdash; a cluster, a site, an edge host &mdash; enforces on its own. A coordinating layer distributes signed policy and stop commands but enforces nothing, so losing it never opens a cell. A managed agent platform can be a cell if it meets five conditions (R17). The orange border on the bottom row still marks the boundary the requirements set is built to hold.</p>
+
+  <h2>What changed in v0.4</h2>
+  <p>R stands for <strong>Requirement</strong>: R1&ndash;R17 are the numbered requirements of Draft v0.4. v0.4 makes the smallest changes that reflect the reference build and the managed-platform comparison. The four components, the six controls, the three kinds of trust domain, the identity air gap and the design goal are unchanged, and the architecture still names no products. Marks below are relative to ratified v0.2; requirement wording is the draft's.</p>
+  <dl class="rule-list">
+    <div class="rule-item"><dt>R1 <span class="tag">Amended</span><span class="area">Agent Trust Fabric &middot; AOMC-1 &middot; items #20, #21</span></dt><dd>No credential exists in the agent's workload, its own identity token included. An enforcement point outside the agent holds the agent's identity and presents short-lived tokens on its behalf.<span class="why">An identity token held by the agent is a bearer credential that an agent turned by injected instructions can copy and replay.</span></dd></div>
+    <div class="rule-item"><dt>R2 <span class="tag accent">New</span><span class="area">Runtime containment &middot; AOMC-2</span></dt><dd>Each agent runs in an isolated runtime whose only network exit is the plane's enforcement point, which allows only the egress the persona is granted. The same controls, identity and audit apply on any host: container platform, virtual machine or edge.<span class="why">Controls tied to one platform's network rules do not follow agents to other hosts, and cannot tell which program inside the agent opened a connection.</span></dd></div>
+    <div class="rule-item"><dt>R3 <span class="tag">Amended</span><span class="area">Trust Fabric &middot; Runtime Supervision &middot; item #22</span></dt><dd>Per-step minimum-necessary scope is enforced by the plane against the approved step sequence. Per-step tokens remain the target and a vendor challenge. A sequence rule can also require that an argument came from the result of an earlier approved call: for example, a change may target only a device that the inventory read returned.<span class="why">The enforcement point beside an agent cannot see which step the agent's reasoning is on, but the plane can still refuse any call outside the current step; an injected argument is a composite-authority path that per-call checks miss.</span></dd></div>
+    <div class="rule-item"><dt>R4 <span class="tag">Amended</span><span class="area">Workforce domain &middot; item #18</span></dt><dd>A person-bound assistant acts with the overlap of the user's authority and the persona's grants, and only with the user's recorded consent, which the user can revoke. Each session is bound to one user and kept apart from other users' sessions. Both identities are recorded on every action.<span class="why">&ldquo;A scoped slice of the user's authority&rdquo; needed a rule a vendor can implement and test.</span></dd></div>
+    <div class="rule-item"><dt>R5 <span class="tag">Clarified</span><span class="area">Identity air gap</span></dt><dd>The plane issues agents' tokens itself. Enterprise identity federates into the plane only for people: approvers and delegating users. Agents never authenticate against enterprise identity.<span class="why">v0.2's arrow from the plane into the identity systems could be read as reaching in; v0.4 draws the one permitted direction.</span></dd></div>
+    <div class="rule-item"><dt>R6 <span class="tag">Amended</span><span class="area">Registry &middot; item #24</span></dt><dd>Rights-BOM: for each step and tool, the rights, data class, volume bound and permitted peers, reconciled continuously against actual behavior. A mismatch is a finding and can trigger quarantine. Proposed; no standard exists yet.<span class="why">v0.2 named the rights spec the field's biggest open gap; a concrete proposal gives vendors something to conform to or improve.</span></dd></div>
+    <div class="rule-item"><dt>R7 <span class="tag accent">New</span><span class="area">Registry</span></dt><dd>Each agent's registry entry is the single source from which every enforcement layer is generated. The tool catalog and the rule sets an entry relies on are part of that source, and are approved the same way. The signed BOM records what was generated, and an agent whose enforced policy does not match is refused.<span class="why">With several enforcement layers, the main risk is that they disagree.</span></dd></div>
+    <div class="rule-item"><dt>R8 <span class="tag">Amended</span><span class="area">Runtime Supervision &middot; AOMC-2</span></dt><dd>Policy is enforced in layers (reachability, runtime egress, gateway, policy decision, sequence rules), so no single failure or bypass opens a path. A layer that cannot read the state it enforces from refuses; it never allows.<span class="why">A layer that allows when it loses its state turns an outage into a bypass.</span></dd></div>
+    <div class="rule-item"><dt>R9 <span class="tag">Amended</span><span class="area">Runtime Supervision &middot; item #22</span></dt><dd>An agent whose combined grants, alone or through the agents it may call, can reach a toxic combination is refused before deployment, with a counterexample. Runtime detection stays.<span class="why">A check before deployment covers a model of the grants, not every possible action, so runtime detection is still needed.</span></dd></div>
+    <div class="rule-item"><dt>R10 <span class="tag accent">New</span><span class="area">Runtime Supervision &middot; AOMC-3, AOMC-5</span></dt><dd>An independent witness observes what agents actually did, on the host and on the network, and reconciles it with the plane's records. An action with no matching record quarantines the agent.<span class="why">Detection that reads only the plane's own records cannot see a call that went around the plane.</span></dd></div>
+    <div class="rule-item"><dt>R11 <span class="tag">Amended</span><span class="area">Runtime Supervision &middot; items #9, #14</span></dt><dd>The audit is verifiable by parties outside the operator, and exports in a standard event schema that a SOC can ingest.<span class="why">Tamper evidence proves integrity only to someone who trusts the operator.</span></dd></div>
+    <div class="rule-item"><dt>R12 <span class="tag">Amended</span><span class="area">Tools &amp; enterprise data &middot; item #21</span></dt><dd>Tools and data endpoints are unreachable, not just blocked, without an identity the plane authorizes. Escape paths are prevented (runtime egress), hidden (reachability) and detected (witness).<span class="why">A blocked endpoint can still be found and probed.</span></dd></div>
+    <div class="rule-item"><dt>R13 <span class="tag">Amended</span><span class="area">Lifecycle &middot; AOMC-4 &middot; item #13</span></dt><dd>Kill-on-drift removes every path independently (identity, tokens, runtime egress, reachability, model access) within a stated time, everywhere the agent runs.<span class="why">One failed step or one bypass must not leave the agent live.</span></dd></div>
+    <div class="rule-item"><dt>R14 <span class="tag accent">New</span><span class="area">Federation &middot; item #16</span></dt><dd>Each cell (a cluster, site or edge host) enforces on its own. A coordinating layer distributes signed policy and stop commands but enforces nothing. Only signed state crosses between cells. A cell that cannot confirm its stop state is current refuses changes and keeps serving reads.<span class="why">&ldquo;Federated by design, no &uuml;ber-controller&rdquo; needed a rule for what happens when sites are cut off.</span></dd></div>
+    <div class="rule-item"><dt>R15 <span class="tag">Amended</span><span class="area">Human oversight &middot; AOMC-6</span></dt><dd>Approvers are identified by verified sign-in, never by a claimed name. Emergency stop reaches every cell. Resuming is a separate, recorded decision in each cell.<span class="why">A stop must spread on its own; a resume must not.</span></dd></div>
+    <div class="rule-item"><dt>R16 <span class="tag accent">New</span><span class="area">Vendor package</span></dt><dd>Every requirement has an acceptance test with a pass condition. Vendors run the same tests.<span class="why">Requirements without pass conditions can be compared but not checked.</span></dd></div>
+    <div class="rule-item"><dt>R17 <span class="tag accent">New</span><span class="area">Federation &middot; item #16 &middot; vendor package</span></dt><dd>A managed or third-party agent platform can host agents under the plane, as a cell, if it:
+      <ul>
+        <li>takes its enforced policy from the plane's single source (R7);</li>
+        <li>keeps agent egress inside governed gateways (R2, R12);</li>
+        <li>sends its records to the plane's journal (R11);</li>
+        <li>exposes stop and revoke actions the plane can drive within the kill budget (R13);</li>
+        <li>gives the witness network evidence (R10).</li>
+      </ul>
+      Any gap a platform cannot close is recorded for that platform.<span class="why">A strong managed platform can cover runtime, gateway and identity inside one cloud, but not the kill path, the witness or governance across clouds.</span></dd></div>
+  </dl>
+
+  <h2>Version history: v0.2 &rarr; v0.3 &rarr; v0.4</h2>
+  <dl class="rule-list">
+    <div class="rule-item"><dt>v0.2 <span class="tag accent">Ratified</span><span class="area">2026-07-28 &middot; architecture dated 2026-08-06</span></dt><dd>The unified architecture map ratified at the 7/28 working session, built from the AOMC six controls (Dallas, Spring 2026) and the 7/14, 7/21 and 7/28 sessions. Four components &mdash; Agent Trust Fabric and Private Open Router as the two starred focus candidates, Registry/Personas/BOM, Runtime Supervision &mdash; above a governed-resource row, with the identity air gap drawn as an arrow from the plane into identity systems. The rights spec was named the field's biggest open gap. Requirements were written per component (TF, REG, RS, POR) in the <a href="../report-onug-wg1-requirements.html">WG1 requirements document</a>. <strong>Still the adopted version.</strong></dd></div>
+    <div class="rule-item"><dt>v0.3 <span class="tag">Internal draft</span><span class="area">November 2026 &middot; never circulated</span></dt><dd>A working draft that first numbered the architecture's requirements as R1&ndash;R16, each with an acceptance test, drawing on alignment items #20&ndash;#24 and on lessons from building a reference implementation. It introduced the runtime-containment, witness and federation-rule requirements (R2, R10, R14), the single-source rule (R7), the Rights-BOM proposal (R6) and acceptance tests (R16), and amended or clarified the rest. It served as the baseline for a comparison with a managed agent platform (2026-11-12). It was folded into v0.4 before it went to the group, so WG1 never reviewed it.</dd></div>
+    <div class="rule-item"><dt>v0.4 <span class="tag accent">Proposed</span><span class="area">2026-11-12 &middot; for WG1 review</span></dt><dd>v0.3 plus what the managed-platform comparison and a review of a reference build's design added:
+      <ul>
+        <li><strong>R17 (new):</strong> five conditions under which a managed agent platform can join as a cell.</li>
+        <li><strong>R3 (amended):</strong> a sequence rule can require an argument to come from an earlier approved call's result.</li>
+        <li><strong>R4 (amended):</strong> recorded, revocable consent, and one user per session.</li>
+        <li><strong>R7, R8, R15:</strong> one clarifying sentence each (tool catalog and rule sets are part of the single source; a layer that cannot read its state refuses; resuming is a separate recorded decision in each cell). Intent unchanged.</li>
+        <li>Editorial: draft status in the header; the alignment analysis cited by item range (#1&ndash;#24) instead of &ldquo;17 items&rdquo;; the passed &ldquo;vendor engagement begins late August&rdquo; date removed.</li>
+      </ul>
+      Measured against v0.2, v0.4 adds R2, R7, R10, R14, R16 and R17, amends R1, R3, R4, R6, R8, R9, R11, R12, R13 and R15, and clarifies R5.</dd></div>
+  </dl>
+
+  <h2>Still open in v0.4</h2>
+  <p>Per-step tokens (R3) remain a vendor challenge. The Rights-BOM is a proposal, not a standard (R6). Inferred injection is filtered, not proved absent. Isolation strength varies by host, and hosts without hardware virtualization get weaker isolation.</p>
+
+  <div class="callout">
+    <h3>Where this feeds the rest of the set</h3>
+    <p>Under ratified v0.2, the four plane components map to <b>WG1's TF-1&ndash;5, REG-1&ndash;5, RS-1&ndash;6, and POR-1</b> in the WG1 requirements document. Its <a href="report-onug-wg1-requirements.html">Draft v0.4 edition</a> lays v0.4's numbered <b>R1&ndash;R17</b> over those items and adds a crosswalk. The persona/loop/enforcement pattern on the domain-persona cards is what WG2 and WG3 each turn into their own PER, ACC, RES, and LOOP requirements. In v0.4 the &ldquo;Access Enforcement &amp; Audit&rdquo; boundary in the NOC and SOC drawings reaches every agent host through the enforcement point beside each agent; the WG2 and WG3 drawings should show it.</p>
+  </div>
+
+  <div class="sources">
+    <div class="lbl">Sources</div>
+    <a href="ONUG-Agentic-Control-Plane-Reference-Architecture-Draft-v0.4.html">ONUG Agentic Control Plane &mdash; Reference Architecture, Draft v0.4 (2026-11-12)</a>
+    <span>WG1 Unified Architecture Map, ratified v0.2 (2026-07-28; architecture dated 2026-08-06)</span>
+    <span>Version history for v0.3: the v0.4 draft's editorial notes and WG1 working documents of 2026-11-11/12</span>
+    <a href="../report-onug-wg1-requirements.html">WG1 Requirements &mdash; One Control Plane, Every Domain (v0.2)</a>
+    <a href="report-onug-wg1-requirements.html">WG1 Requirements &mdash; Draft v0.4 edition</a>
+  </div>
+
+  <footer>
+    <span>ONUG &mdash; WG1 reference architecture, full detail &middot; Draft v0.4</span>
+    <span>Generated from ONUG Collaborative shared documents and Slack workspaces</span>
+  </footer>
+
+</article>
