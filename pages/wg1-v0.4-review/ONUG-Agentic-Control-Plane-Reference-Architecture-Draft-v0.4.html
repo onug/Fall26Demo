@@ -20,9 +20,33 @@
   .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
   h1 { margin: 0 0 6px; font-size: 24px; line-height: 32px; }
   .sub { margin: 0; font-size: 13px; line-height: 19px; color: #4b5563; max-width: 1000px; }
+  .toggles { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
   .marks-toggle { flex: none; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--body);
                   background: #fff; border: 1px solid #d6d9df; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
   .marks-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--chg); }
+  .marks-toggle.req-t input { accent-color: #1f2a5c; }
+
+  /* requirement overlay bubbles */
+  .contain { position: relative; }
+  .card { position: relative; }
+  .rbubs { position: absolute; top: -12px; right: 12px; display: flex; align-items: center; gap: 4px; z-index: 2; }
+  .rbubs.inline { position: static; display: inline-flex; vertical-align: middle; margin-left: 10px; letter-spacing: 0; }
+  .rbubs .rlbl { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #4b5563;
+                 background: #fff; border: 1px solid #d6d9df; border-radius: 999px; padding: 2px 7px; line-height: 15px; }
+  .rbub { display: inline-flex; align-items: center; justify-content: center; height: 22px; min-width: 28px; padding: 0 7px;
+          border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1; text-decoration: none;
+          color: #fff; background: #1f2a5c; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(17, 24, 39, .22);
+          transition: transform .12s ease, box-shadow .12s ease; }
+  .rbub:hover { transform: translateY(-1px); box-shadow: 0 3px 6px rgba(17, 24, 39, .28); }
+  .rbub.c1 { background: #1d5e36; }
+  .rbub.c2 { background: #8a6510; }
+  .rbub.c3 { background: #b45309; }
+  .rbub.c4 { background: #2f67b1; }
+  .rbub.c5 { background: #a21caf; }
+  .rbub.c5.tent { background: #fffbeb; color: #92400e; border: 1.5px dashed #d97706; box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(17, 24, 39, .18); }
+  .rbub.call { background: #1f2a5c; }
+  body.no-reqs .rbubs, body.no-reqs .req-legend { display: none; }
+  table.req tr:target td { background: #fef9c3 !important; transition: background .3s ease; }
 
   /* change marks */
   .chg { color: var(--chg); text-decoration: underline dotted var(--chg); text-underline-offset: 3px; }
@@ -75,14 +99,14 @@
   .enroll .l1 { left: calc((100% - 128px) / 3 + 32px); }
   .enroll .l2 { left: calc(2 * (100% - 128px) / 3 + 96px); }
 
-  .plane { background: #fdf8ec; border: 2px solid var(--gold); border-radius: 12px; padding: 14px 14px 16px; }
-  .contain { background: #fff; border: 1.5px solid #d9bb6a; border-radius: 8px; padding: 9px 18px; text-align: center; }
+  .plane { background: #fdf8ec; border: 2px solid var(--gold); border-radius: 12px; padding: 18px 14px 16px; }
+  .contain { background: #fff; border: 1.5px solid #d9bb6a; border-radius: 8px; padding: 12px 18px 9px; text-align: center; }
   .contain b { display: block; font-size: 12.5px; letter-spacing: .02em; color: var(--gold-ink); margin-bottom: 2px; }
   .contain span.txt { font-size: 12.3px; line-height: 17px; color: var(--body); }
   .ptitle { margin: 14px 0 2px; text-align: center; font-size: 16px; font-weight: 700; letter-spacing: .06em; color: var(--gold-ink); }
   .psub { margin: 0 auto; max-width: 1000px; text-align: center; font-size: 12px; line-height: 17px; font-style: italic; color: var(--gold-soft); }
-  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-  .card { background: #fff; border: 1.5px solid #e2c987; border-radius: 9px; padding: 12px 14px 14px; font-size: 12.2px; line-height: 16.5px; color: #1f2937; }
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+  .card { background: #fff; border: 1.5px solid #e2c987; border-radius: 9px; padding: 16px 14px 14px; font-size: 12.2px; line-height: 16.5px; color: #1f2937; }
   .card.tf { background: #eef7f0; border: 2px solid #2f7d4f; }
   .card h3 { margin: 0; font-size: 14.5px; line-height: 19px; color: var(--gold-ink); }
   .card.tf h3 { color: #1d5e36; }
@@ -151,7 +175,10 @@
       <h1>Agentic Control Plane — Reference Architecture</h1>
       <p class="sub">ONUG Collaborative WG1 · <span class="chg">Draft v0.4, November 12, 2026 · Proposed for WG1 review; v0.2 (ratified 7/28) stands until the group adopts v0.4</span> · Built from the AOMC six controls (Dallas, Spring 2026), the <span class="chg">alignment analysis (items #1–#24)</span>, the 7/14, 7/21 &amp; 7/28 working sessions, <span class="chg">lessons from a reference build and a comparison with a managed agent platform</span></p>
     </div>
-    <label class="marks-toggle"><input type="checkbox" id="marks" checked> Show v0.4 change marks</label>
+    <div class="toggles">
+      <label class="marks-toggle"><input type="checkbox" id="marks" checked> Show v0.4 change marks</label>
+      <label class="marks-toggle req-t"><input type="checkbox" id="reqs" checked> Show requirement bubbles</label>
+    </div>
   </div>
 
   <!-- ===================== DRAWING ===================== -->
@@ -206,15 +233,34 @@
 
     <div class="plane">
       <div class="contain">
+        <div class="rbubs" aria-label="Mapped requirements for Runtime Containment">
+          <a class="rbub c5 tent" href="#req-R2" title="R2 (tentative — marked 5?): Isolated runtime with enforcement point egress on any host">R2?</a>
+          <a class="rbub c5" href="#req-R8" title="R8: Policy enforced in layers; fail closed">R8</a>
+          <a class="rbub c5" href="#req-R9" title="R9: Pre-deployment toxic composite-authority refusal">R9</a>
+          <a class="rbub c5" href="#req-R12" title="R12: Tools &amp; data unreachable without authorized identity">R12</a>
+        </div>
         <b><span class="new">NEW</span>RUNTIME CONTAINMENT — the plane's enforcement point on every agent host</b>
         <span class="txt">each agent runs in an isolated runtime whose only exit is the plane · the enforcement point holds the agent's identity and allows only the egress its persona is granted · the same controls on any host: container platform, virtual machine or edge</span>
       </div>
 
-      <div class="ptitle">THE AGENTIC CONTROL PLANE</div>
+      <div class="ptitle">THE AGENTIC CONTROL PLANE
+        <span class="rbubs inline" aria-label="Plane-wide mapped requirements">
+          <span class="rlbl">All</span>
+          <a class="rbub call" href="#req-R14" title="R14: Federated cells enforce autonomously; signed state only">R14</a>
+          <a class="rbub call" href="#req-R15" title="R15: Verified approvers; emergency stop reaches every cell">R15</a>
+          <a class="rbub call" href="#req-R16" title="R16: Acceptance test with pass condition for every requirement">R16</a>
+          <a class="rbub call" href="#req-R17" title="R17: Managed/third-party agent platform cell contract">R17</a>
+        </span>
+      </div>
       <p class="psub">federated by design — many control planes feeding up, <span class="chg">each cell enforcing on its own</span>; <span class="chg">managed agent platforms join as cells by contract</span>; no über-controller · goal: risk reduction in the agent flow, not deterministic output</p>
 
       <div class="cards">
         <div class="card tf">
+          <div class="rbubs" aria-label="Mapped requirements for Agent Trust Fabric">
+            <a class="rbub c1" href="#req-R1" title="R1: No credential in agent workload; enforcement point holds identity">R1</a>
+            <a class="rbub c1" href="#req-R3" title="R3: Per-step minimum-necessary scope &amp; argument-origin sequence rules">R3</a>
+            <a class="rbub c1" href="#req-R5" title="R5: Identity air gap — plane issues agent tokens; enterprise IdP for people only">R5</a>
+          </div>
           <h3>Agent Trust Fabric ★</h3>
           <div class="c-sub">AOMC-1 · AOMC-4 — October focus candidate</div>
           <ul>
@@ -226,6 +272,11 @@
           </ul>
         </div>
         <div class="card">
+          <div class="rbubs" aria-label="Mapped requirements for Registry, Personas &amp; Agent BOM">
+            <a class="rbub c2" href="#req-R4" title="R4: Workforce domain — revocable consent, overlap of user &amp; persona grants, one user per session">R4</a>
+            <a class="rbub c2" href="#req-R6" title="R6: Rights-BOM reconciled continuously against actual behavior">R6</a>
+            <a class="rbub c2" href="#req-R7" title="R7: Registry entry (incl. tool catalog &amp; rules) as single source of truth">R7</a>
+          </div>
           <h3>Registry, Personas &amp; Agent BOM</h3>
           <div class="c-sub">who / what / why for every agent</div>
           <ul>
@@ -237,6 +288,10 @@
           </ul>
         </div>
         <div class="card">
+          <div class="rbubs" aria-label="Mapped requirements for Runtime Supervision">
+            <a class="rbub c3" href="#req-R10" title="R10: Independent witness reconciles host &amp; network actions with plane records">R10</a>
+            <a class="rbub c3" href="#req-R11" title="R11: Externally verifiable audit exported in standard SOC event schema">R11</a>
+          </div>
           <h3>Runtime Supervision</h3>
           <div class="c-sub">AOMC-2 · AOMC-3 · AOMC-5 — outside the agents</div>
           <ul>
@@ -249,6 +304,9 @@
           </ul>
         </div>
         <div class="card">
+          <div class="rbubs" aria-label="Mapped requirements for Private Open Router">
+            <a class="rbub c4" href="#req-R13" title="R13: Kill-on-drift removes every path independently within stated time">R13</a>
+          </div>
           <h3>Private Open Router ★</h3>
           <div class="c-sub">second focus candidate — the FinOps lever</div>
           <ul>
@@ -296,6 +354,7 @@
       <div class="item"><span class="icon"><span class="ring"></span></span><span>Vendor / external agents — interoperate via common identity &amp; protocols, no lock-in</span></div>
       <div class="item"><span class="icon"><span class="harrow one red"></span></span><span><span class="new">NEW</span>People only — approvers and delegating users federate in from enterprise identity; agents never reach in</span></div>
       <div class="item"><span class="icon"><span class="new" style="margin:0">NEW</span></span><span>added in v0.4 · <span class="chg">purple dotted text</span> changed in v0.4 · each change is explained under “What changed in v0.4”</span></div>
+      <div class="item req-legend"><span class="icon"><span class="rbub call" style="pointer-events:none">R#</span></span><span>WG1 requirement mapping overlay (R1–R17) — click any bubble to jump to its wording below; dashed <b style="color:#92400e">R2?</b> marks tentative placement</span></div>
     </div>
 
     <div class="pfoot"><span class="chg">Draft v0.4 · Proposed 11/12</span> · ★ Focus candidates: Agent Trust Fabric + Private Open Router (formal close pending) · Vendor package: architecture + requirements + two use cases (tokenomics, security) + two demos showing what happens without the controls + <span class="chg">an acceptance test for each requirement</span> · This plane IS the machinery inside the NOC/SOC architectures' “Access Enforcement &amp; Audit” boundary, <span class="chg">which now reaches every agent host</span> · Sources: AOMC six (Dallas), WG1 sessions 7/14, 7/21, 7/28; <span class="chg">alignment items #20–#24; lessons from a reference build and a managed agent platform comparison</span>.</div>
@@ -310,55 +369,55 @@
       <tr><th>#</th><th>Area</th><th>Change</th><th>Requirement (new or amended wording)</th><th>Why</th></tr>
     </thead>
     <tbody>
-      <tr><td class="id">R1</td><td class="area">Agent Trust Fabric · AOMC-1 · items #20, #21</td><td><span class="tag a">AMENDED</span></td>
+      <tr id="req-R1"><td class="id">R1</td><td class="area">Agent Trust Fabric · AOMC-1 · items #20, #21</td><td><span class="tag a">AMENDED</span></td>
         <td>No credential exists in the agent's workload, its own identity token included. An enforcement point outside the agent holds the agent's identity and presents short-lived tokens on its behalf.</td>
         <td>An identity token held by the agent is a bearer credential. An agent turned by injected instructions can copy it and replay it until it expires.</td></tr>
-      <tr><td class="id">R2</td><td class="area">Runtime containment · AOMC-2</td><td><span class="tag n">NEW</span></td>
+      <tr id="req-R2"><td class="id">R2</td><td class="area">Runtime containment · AOMC-2</td><td><span class="tag n">NEW</span></td>
         <td>Each agent runs in an isolated runtime whose only network exit is the plane's enforcement point, which allows only the egress the persona is granted. The same controls, identity and audit apply on any host: container platform, virtual machine or edge.</td>
         <td>Controls tied to one platform's network rules do not follow agents to other hosts or clusters, and cannot tell which program inside the agent opened a connection. Where an agent runs must not decide how well it is governed.</td></tr>
-      <tr><td class="id">R3</td><td class="area">Agent Trust Fabric · Runtime Supervision · AOMC-1, AOMC-4 · item #22</td><td><span class="tag a">AMENDED</span></td>
+      <tr id="req-R3"><td class="id">R3</td><td class="area">Agent Trust Fabric · Runtime Supervision · AOMC-1, AOMC-4 · item #22</td><td><span class="tag a">AMENDED</span></td>
         <td>Per-step minimum-necessary scope is enforced by the plane against the approved step sequence. Per-step tokens remain the target and a vendor challenge. A sequence rule can also require that an argument came from the result of an earlier approved call: for example, a change may target only a device that the inventory read returned.</td>
         <td>The enforcement point beside an agent cannot see which step the agent's reasoning is on, so it cannot yet pick a per-step token. The plane can still refuse any call outside the current step. An injected argument is a composite-authority path that checking each call on its own misses, and tracing arguments to earlier results has proved practical to enforce.</td></tr>
-      <tr><td class="id">R4</td><td class="area">Workforce domain · item #18</td><td><span class="tag a">AMENDED</span></td>
+      <tr id="req-R4"><td class="id">R4</td><td class="area">Workforce domain · item #18</td><td><span class="tag a">AMENDED</span></td>
         <td>A person-bound assistant acts with the overlap of the user's authority and the persona's grants, and only with the user's recorded consent, which the user can revoke. Each session is bound to one user and kept apart from other users' sessions. Both identities are recorded on every action.</td>
         <td>“A scoped slice of the user's authority” needed a rule a vendor can implement and test. Without recorded consent, nothing shows the user agreed to the delegation; without one user per session, one user's context can reach another's.</td></tr>
-      <tr><td class="id">R5</td><td class="area">Identity air gap</td><td><span class="tag c">CLARIFIED</span></td>
+      <tr id="req-R5"><td class="id">R5</td><td class="area">Identity air gap</td><td><span class="tag c">CLARIFIED</span></td>
         <td>The plane issues agents' tokens itself. Enterprise identity federates into the plane only for people: approvers and delegating users. Agents never authenticate against enterprise identity.</td>
         <td>Issuing tokens could be read as reaching into enterprise identity. v0.2's arrow from the plane into the identity systems could be read the same way, so v0.4 draws the one permitted direction.</td></tr>
-      <tr><td class="id">R6</td><td class="area">Registry · item #24</td><td><span class="tag a">AMENDED</span></td>
+      <tr id="req-R6"><td class="id">R6</td><td class="area">Registry · item #24</td><td><span class="tag a">AMENDED</span></td>
         <td>Rights-BOM: for each step and tool, the rights, data class, volume bound and permitted peers, reconciled continuously against actual behavior. A mismatch is a finding and can trigger quarantine. Proposed; no standard exists yet.</td>
         <td>v0.2 named the rights spec the field's biggest open gap. Alignment item #24 now says what it must hold. A concrete proposal gives vendors something to conform to or improve.</td></tr>
-      <tr><td class="id">R7</td><td class="area">Registry</td><td><span class="tag n">NEW</span></td>
+      <tr id="req-R7"><td class="id">R7</td><td class="area">Registry</td><td><span class="tag n">NEW</span></td>
         <td>Each agent's registry entry is the single source from which every enforcement layer is generated. <span class="chg">The tool catalog and the rule sets an entry relies on are part of that source, and are approved the same way.</span> The signed BOM records what was generated, and an agent whose enforced policy does not match is refused.</td>
         <td>With several enforcement layers, the main risk is that they disagree. This makes the BOM evidence of what is enforced, not only of what was intended. <span class="chg">A source that leaves out the tool catalog or the rule sets lets them change with no approval.</span></td></tr>
-      <tr><td class="id">R8</td><td class="area">Runtime Supervision · AOMC-2</td><td><span class="tag a">AMENDED</span></td>
+      <tr id="req-R8"><td class="id">R8</td><td class="area">Runtime Supervision · AOMC-2</td><td><span class="tag a">AMENDED</span></td>
         <td>Policy is enforced in layers (reachability, runtime egress, gateway, policy decision, sequence rules), so no single failure or bypass opens a path. <span class="chg">A layer that cannot read the state it enforces from refuses; it never allows.</span></td>
         <td>One check is one point of failure, and different threats are visible at different points. <span class="chg">A layer that allows when it loses its state turns an outage into a bypass.</span></td></tr>
-      <tr><td class="id">R9</td><td class="area">Runtime Supervision · item #22</td><td><span class="tag a">AMENDED</span></td>
+      <tr id="req-R9"><td class="id">R9</td><td class="area">Runtime Supervision · item #22</td><td><span class="tag a">AMENDED</span></td>
         <td>An agent whose combined grants, alone or through the agents it may call, can reach a toxic combination is refused before deployment, with a counterexample. Runtime detection stays.</td>
         <td>Item #22 treats runtime detection as an interim control. A check before deployment stops the combination before it can be used. It covers a model of the grants, not every possible action, so runtime detection is still needed.</td></tr>
-      <tr><td class="id">R10</td><td class="area">Runtime Supervision · AOMC-3, AOMC-5</td><td><span class="tag n">NEW</span></td>
+      <tr id="req-R10"><td class="id">R10</td><td class="area">Runtime Supervision · AOMC-3, AOMC-5</td><td><span class="tag n">NEW</span></td>
         <td>An independent witness observes what agents actually did, on the host and on the network, and reconciles it with the plane's records. An action with no matching record quarantines the agent.</td>
         <td>Detection that reads only the plane's own records cannot see a call that went around the plane.</td></tr>
-      <tr><td class="id">R11</td><td class="area">Runtime Supervision · items #9, #14</td><td><span class="tag a">AMENDED</span></td>
+      <tr id="req-R11"><td class="id">R11</td><td class="area">Runtime Supervision · items #9, #14</td><td><span class="tag a">AMENDED</span></td>
         <td>The audit is verifiable by parties outside the operator, and exports in a standard event schema that a SOC can ingest.</td>
         <td>Tamper evidence proves integrity only to someone who trusts the operator. SOC teams need the audit without a custom parser.</td></tr>
-      <tr><td class="id">R12</td><td class="area">Tools &amp; enterprise data · item #21</td><td><span class="tag a">AMENDED</span></td>
+      <tr id="req-R12"><td class="id">R12</td><td class="area">Tools &amp; enterprise data · item #21</td><td><span class="tag a">AMENDED</span></td>
         <td>Tools and data endpoints are unreachable, not just blocked, without an identity the plane authorizes. Escape paths are prevented (runtime egress), hidden (reachability) and detected (witness).</td>
         <td>Blocking rules tied to one platform do not follow agents elsewhere, and a blocked endpoint can still be found and probed.</td></tr>
-      <tr><td class="id">R13</td><td class="area">Lifecycle · AOMC-4 · item #13</td><td><span class="tag a">AMENDED</span></td>
+      <tr id="req-R13"><td class="id">R13</td><td class="area">Lifecycle · AOMC-4 · item #13</td><td><span class="tag a">AMENDED</span></td>
         <td>Kill-on-drift removes every path independently (identity, tokens, runtime egress, reachability, model access) within a stated time, everywhere the agent runs.</td>
         <td>One failed step or one bypass must not leave the agent live.</td></tr>
-      <tr><td class="id">R14</td><td class="area">Federation · item #16</td><td><span class="tag n">NEW</span></td>
+      <tr id="req-R14"><td class="id">R14</td><td class="area">Federation · item #16</td><td><span class="tag n">NEW</span></td>
         <td>Each cell (a cluster, site or edge host) enforces on its own. A coordinating layer distributes signed policy and stop commands but enforces nothing. Only signed state crosses between cells. A cell that cannot confirm its stop state is current refuses changes and keeps serving reads.</td>
         <td>“Federated by design, no über-controller” needed a rule for what happens when sites are cut off from each other.</td></tr>
-      <tr><td class="id">R15</td><td class="area">Human oversight · AOMC-6</td><td><span class="tag a">AMENDED</span></td>
+      <tr id="req-R15"><td class="id">R15</td><td class="area">Human oversight · AOMC-6</td><td><span class="tag a">AMENDED</span></td>
         <td>Approvers are identified by verified sign-in, never by a claimed name. Emergency stop reaches every cell. <span class="chg">Resuming is a separate, recorded decision in each cell.</span></td>
         <td>An approval is only as good as the identity behind it, and a stop that reaches one site is not an emergency stop. <span class="chg">A stop must spread on its own. A resume must not: each cell decides for itself that it is safe to run again.</span></td></tr>
-      <tr><td class="id">R16</td><td class="area">Vendor package</td><td><span class="tag n">NEW</span></td>
+      <tr id="req-R16"><td class="id">R16</td><td class="area">Vendor package</td><td><span class="tag n">NEW</span></td>
         <td>Every requirement has an acceptance test with a pass condition. Vendors run the same tests.</td>
         <td>Requirements without pass conditions can be compared but not checked.</td></tr>
-      <tr><td class="id">R17</td><td class="area">Federation · item #16 · vendor package</td><td><span class="tag n">NEW</span></td>
+      <tr id="req-R17"><td class="id">R17</td><td class="area">Federation · item #16 · vendor package</td><td><span class="tag n">NEW</span></td>
         <td>A managed or third-party agent platform can host agents under the plane, as a cell, if it: takes its enforced policy from the plane's single source (R7); keeps agent egress inside governed gateways (R2, R12); sends its records to the plane's journal (R11); exposes stop and revoke actions the plane can drive within the kill budget (R13); and gives the witness network evidence (R10). Any gap a platform cannot close is recorded for that platform.</td>
         <td>A strong managed platform can cover runtime, gateway and identity inside one cloud, but not the kill path, the witness or governance across clouds. “Multi-vendor, no lock-in” needs a contract any platform can be tested against, not one integration per product.</td></tr>
     </tbody>
@@ -390,6 +449,8 @@
   (function () {
     var box = document.getElementById('marks');
     box.addEventListener('change', function () { document.body.classList.toggle('clean', !box.checked); });
+    var reqs = document.getElementById('reqs');
+    reqs.addEventListener('change', function () { document.body.classList.toggle('no-reqs', !reqs.checked); });
   })();
 </script>
 </body>
